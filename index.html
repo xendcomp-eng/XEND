@@ -5395,6 +5395,12 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
 /* public wording: no points or wallet on the login form */
 (function(){var v=vLogin;vLogin=function(){var h=v.apply(this,arguments);if(lmode!=='guest')return h;
   return h.replace('<h2>Guest login</h2>','<h2>Log in</h2>').replace(/See your points without your bracelet\.[^<]*/,'Open your account with your username and PIN.').replace('onclick="guestLogin()">View my points</button>','onclick="guestLogin()">Log in</button>')}})();
+
+/* public login shows the guest form only; Vendor and Admin tabs appear after the 5-tap footer unlock */
+(function(){var staffOpen=false,tapping=false;var f=xFoot;xFoot=function(){tapping=true;try{f.apply(this,arguments)}finally{tapping=false}};
+  var v=vLogin;vLogin=function(){if(tapping&&lmode==='staff')staffOpen=true;var h=v.apply(this,arguments);if(staffOpen||me)return h;
+    if(lmode!=='guest'){lmode='guest';h=v.apply(this,arguments)}
+    return h.replace(/<div class="(?:seg|row tabs)"[^>]*>(?:(?!<\/div>)[\s\S])*?Vendor(?:(?!<\/div>)[\s\S])*?<\/div>/,'')}})();
 </script>
 </body>
 </html>
