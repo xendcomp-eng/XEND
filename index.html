@@ -1498,6 +1498,30 @@ html body .xph.android .xbd{animation:xhold 3s ease-in-out infinite}
 html body .xph-t{margin:6px 0 0 !important;font-size:13px !important;font-weight:700;color:#1E6B3A}
 @media (prefers-reduced-motion:reduce){html body .xbd,html body .xglow i{animation:none}html body .xph.ios .xbd{left:50%;top:4px}html body .xph.android .xbd{left:50%;top:50%}}
 #xguide .xg-demo{padding:12px 0 4px}#xguide .xg-demo .xph-t{min-height:0}
+html body .xwhere-b{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;gap:10px}
+html body .xmini{width:14px;height:14px;border-radius:50%;background:#3BD47A;box-shadow:0 0 0 0 rgba(59,212,122,.7);animation:xmini 1.6s infinite}
+@keyframes xmini{0%{box-shadow:0 0 0 0 rgba(59,212,122,.7)}100%{box-shadow:0 0 0 12px rgba(59,212,122,0)}}
+#xwhere{position:fixed;inset:0;z-index:10000;background:#050505;color:#FFFFFF;overflow:hidden}
+#xwhere .xw-glow{position:absolute;left:50%;width:0;height:0}
+#xwhere.android .xw-glow{top:42%}
+#xwhere.ios .xw-glow{top:0}
+#xwhere .xw-glow i{position:absolute;left:-90px;top:-90px;width:180px;height:180px;border-radius:50%;border:3px solid rgba(59,212,122,.9);animation:xwr 2.4s ease-out infinite}
+#xwhere .xw-glow i:nth-child(2){animation-delay:.8s}
+#xwhere .xw-glow i:nth-child(3){animation-delay:1.6s}
+#xwhere .xw-glow b{position:absolute;left:-70px;top:-70px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(59,212,122,.95) 0%,rgba(59,212,122,.45) 40%,rgba(59,212,122,0) 70%);animation:xwb 1.2s ease-in-out infinite alternate}
+#xwhere.ios .xw-glow b{left:-160px;top:-110px;width:320px;height:220px}
+#xwhere.ios .xw-glow i{left:-140px;top:-140px;width:280px;height:280px}
+@keyframes xwr{0%{transform:scale(.3);opacity:1}100%{transform:scale(2.2);opacity:0}}
+@keyframes xwb{from{opacity:.65;transform:scale(.92)}to{opacity:1;transform:scale(1.08)}}
+#xwhere .xw-panel{position:absolute;left:0;right:0;bottom:0;padding:22px 22px calc(22px + env(safe-area-inset-bottom));text-align:center}
+#xwhere h2{color:#FFFFFF;margin:0 0 8px;font-size:1.35rem}
+#xwhere p{color:#CFCFCF;margin:0 0 14px;font-size:15.5px;line-height:1.5}
+#xwhere .xw-live{color:#3BD47A;font-weight:700;font-size:14px}
+#xwhere .xos{background:#1E1E1E}
+#xwhere .xos button{color:#BDBDBD !important}
+#xwhere .xos button.on{background:#FFFFFF !important;color:#111111 !important}
+#xwhere .xw-done{display:block;width:100%;min-height:52px;margin-top:4px;border-radius:999px;border:1px solid #3A3A3A !important;background:transparent !important;color:#FFFFFF !important;font-weight:600}
+@media (prefers-reduced-motion:reduce){#xwhere .xw-glow i{animation:none;opacity:.5}#xwhere .xw-glow b{animation:none}}
 </style>
 </head>
 <body>
@@ -5186,6 +5210,32 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
       '<p class="xph-t">'+(os==='ios'?'iPhone: top edge':'Android: middle of the back')+'</p>'};
   /* step 1 screen: swap the plain circle for the picker + glow */
   var c=vActCode;vActCode=function(){return c.apply(this,arguments).replace(/<span class="xtap-r"[^>]*><\/span><p>[\s\S]*?<\/p>/,xPhoneDemo()+'<p>'+xPhoneTxt()+'</p>')};
+})();
+
+/* ===== Full-screen live glow: the user's own screen shows where to hold the bracelet (no drawn phone) ===== */
+(function(){
+  function curOS(){var o=null;try{o=localStorage.getItem('xact-os')}catch(e){}if(o==='ios'||o==='android')return o;
+    var I=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);return I?'ios':(/Android/i.test(navigator.userAgent)?'android':'ios')}
+  function sw(os){return '<div class="xos" role="group" aria-label="Your phone"><button type="button" class="'+(os==='ios'?'on':'')+'" onclick="akSetOS(\'ios\')" aria-pressed="'+(os==='ios')+'">iPhone</button><button type="button" class="'+(os==='android'?'on':'')+'" onclick="akSetOS(\'android\')" aria-pressed="'+(os==='android')+'">Android</button></div>'}
+  /* in the card: phone switch + one big button that turns the whole screen into the guide */
+  window.xPhoneDemo=function(){var os=curOS();return sw(os)+'<button type="button" class="go xwhere-b" onclick="akWhere()"><span class="xmini" aria-hidden="true"></span>Show me where on my phone</button>'};
+  function draw(){var o=document.getElementById('xwhere');if(!o)return;var os=curOS();
+    o.className=os;
+    o.innerHTML='<div class="xw-glow" aria-hidden="true"><i></i><i></i><i></i><b></b></div>'+
+      '<div class="xw-panel"><h2>'+(os==='ios'?'Slide your bracelet over the top edge':'Hold your bracelet behind this glow')+'</h2>'+
+      '<p>'+(os==='ios'?'The reader is at the very top of your iPhone, where the screen glows. Slide the bracelet slowly across it. A message pops up at the top: tap it.'
+        :'The reader is on the back of your phone, right behind the glow. Hold the bracelet flat there for 2 seconds. NFC must be turned on in your phone settings.')+'</p>'+
+      (os==='android'&&HAS?'<p class="xw-live">● Ready and listening for your bracelet</p>':'')+
+      sw(os)+'<button type="button" class="xw-done" onclick="xWhereClose()">Close</button></div>'}
+  window.akWhere=function(){var o=document.getElementById('xwhere');if(!o){o=document.createElement('div');o.id='xwhere';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Where to hold your bracelet');document.body.appendChild(o)}
+    var g=document.getElementById('xguide');if(g)g.style.display='none';
+    draw();if(curOS()==='android'&&HAS&&window.akRead&&actStep==='code')akRead()};
+  window.xWhereClose=function(){var o=document.getElementById('xwhere');if(o)o.remove();var g=document.getElementById('xguide');if(g)g.style.display=''};
+  var s0=akSetOS;akSetOS=function(o){s0.apply(this,arguments);draw()};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')xWhereClose()});
+  /* a successful read closes the full-screen guide and moves on */
+  var k0=onKey;onKey=function(){xWhereClose();return k0.apply(this,arguments)};
+  var n0=onSerial;onSerial=function(){xWhereClose();return n0.apply(this,arguments)};
 })();
 </script>
 </body>
