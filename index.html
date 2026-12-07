@@ -42,6 +42,7 @@ html body .xchk{background:none !important;padding:0 !important;border:0 !import
 html body .xchk b{color:inherit}
 html body .xchk-row{background:none !important;padding:0 !important;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 html body .xchk-b{min-height:32px !important;padding:0 12px !important;border-radius:999px !important;font-size:13px !important;font-weight:600;background:#F2F0EC !important;border:0 !important;color:#111 !important;margin:2px 4px 0 0}
+html body .xbt-res{background:#F2F0EC;border-radius:16px;padding:14px 16px;margin-top:12px}html body .xbt-mv{margin-top:12px;border-top:1px solid #E3E0DA;padding-top:10px}
 </style>
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
@@ -2422,7 +2423,8 @@ onKey=async function(k){
   await onKey0(k);
   if(me?(scanInfo):(card||wallet))return;
   try{var b=await rpc('blank_info',{k:k});if(!b)return;
-    if(me){say(b.claimed?'This bracelet was activated but has no account record.':'Blank bracelet '+b.code+'. The guest must sign up before it can hold points.',!b.claimed)}
+    if(me){say(b.retired?'This bracelet was replaced. Its account moved to another bracelet. Use Bracelet tools to reset it.':b.claimed?'This bracelet was activated but has no account record.':'Blank bracelet '+b.code+'. The guest must sign up before it can hold points.',!b.claimed)}
+    else if(b.retired){say('This bracelet has been replaced and no longer works. If it is yours, chat with XEND support on WhatsApp: +233 53 051 9653.',false)}
     else if(b.claimed){say('This bracelet is already activated. Log in with your username and PIN.',false);showLogin=true;lmode='guest'}
     else{claimTok=k;claimCode=b.code;actStep=null;say('New bracelet. Create your account to activate it.',true)}
     render()}catch(e){}
@@ -5587,6 +5589,50 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
     var pasted=e.inputType==='insertFromPaste';sched(el,(t==='website'||t==='email')?(pasted?150:800):(pasted?0:250),false)},true);
   document.addEventListener('focusin',function(e){var el=e.target;if(el&&el.tagName==='INPUT'&&el.closest&&el.closest('.lk')&&typeOf(el)&&!el.parentNode.querySelector('.xchk'))check(el,false)},true);
   document.addEventListener('focusout',function(e){var el=e.target;if(el&&el.tagName==='INPUT'&&el.closest&&el.closest('.lk')&&typeOf(el))sched(el,0,true)},true);
+})();
+
+/* ===== Admin: Bracelet tools (look up, reset with key burned, move account to a new bracelet) ===== */
+(function(){
+  var bt={ref:'',info:null,busy:false,mv:false,nw:'',nfc:null};
+  function isAdmin(){return me&&me.role==='admin'}
+  function stopNfc(){if(bt.nfc){try{bt.nfc.abort()}catch(e){}bt.nfc=null}}
+  window.btRead=async function(target){if(!HAS){toast('This phone cannot read bracelets here. Type the code instead.',false);return}stopNfc();
+    var ctl=bt.nfc=new AbortController();toast('Hold the bracelet to the back of the phone.',true);
+    try{var r=new NDEFReader();await r.scan({signal:ctl.signal});
+      r.onreading=function(e){var t='';(e.message.records||[]).forEach(function(x){if(x.recordType==='url'||x.recordType==='text'){try{t+=new TextDecoder(x.encoding||'utf-8').decode(x.data)+' '}catch(z){}}});
+        var k=tokenFrom(t),s=k?null:serialFrom(t);if(!k&&!s){toast('That is not an XEND bracelet.',false);return}stopNfc();q5Tone(true);
+        if(target==='new'){bt.nw=k||s;render()}else{bt.ref=k||s;btFind()}}}
+    catch(e){stopNfc();toast('Could not start the reader.',false)}};
+  window.btFind=async function(){var v=(($('bt_ref')||{}).value||bt.ref||'').trim();if(!v){toast('Type the code on the bracelet, or tap it.',false);return}
+    bt.ref=v;bt.busy=true;bt.mv=false;bt.nw='';render();
+    try{var r=await rpc('bracelet_lookup',{p_ref:v});bt.info=r;if(r&&!r.ok)toast(r.text,false)}catch(e){toast(e.message,false);bt.info=null}
+    bt.busy=false;render()};
+  window.btReset=async function(){var i=bt.info;if(!i||!i.ok)return;
+    var who=i.has_account?(i.name+(i.username?' (@'+i.username+')':'')):'nobody';
+    if(!confirm('Reset bracelet '+i.code+'?\n\nIt goes back to blank and needs a NEW key from the pool to activate. The old key stays used.\n\nThe account of '+who+' will be closed (kept in records).'))return;
+    try{var r=await rpc('blank_reset',{k:i.token,force:false});
+      if(r&&!r.ok&&r.needs_force){if(!confirm(r.text+'\n\nReset anyway? That balance will be lost.'))return;r=await rpc('blank_reset',{k:i.token,force:true})}
+      toast(r.text,!!r.ok);if(r.ok){bt.info=null;bt.ref='';bt.mv=false}}catch(e){toast(e.message,false)}render()};
+  window.btMoveOpen=function(){bt.mv=true;bt.nw='';render();setTimeout(function(){var n=$('bt_new');if(n)n.focus()},60)};
+  window.btMove=async function(){var i=bt.info;var n=(($('bt_new')||{}).value||bt.nw||'').trim();if(!i||!i.ok)return;if(!n){toast('Type the code of the new blank bracelet, or tap it.',false);return}
+    if(!confirm('Move '+i.name+'’s account to the new bracelet?\n\nTheir card, username, personal link and history move over. The old bracelet '+i.code+' stops working.'))return;
+    try{var r=await rpc('bracelet_move',{p_old:i.token,p_new:n});toast(r.text,!!r.ok);if(r.ok){bt.info=null;bt.ref='';bt.mv=false;bt.nw=''}}catch(e){toast(e.message,false)}render()};
+  function status(i){if(i.retired)return '<span class="tag">Replaced</span> No longer works. Its account moved to another bracelet.';
+    if(i.has_account)return '<span class="tag" style="background:#E3F1E7;color:#1E6B3A">Active</span> '+esc(i.name)+(i.username?' · @'+esc(i.username):'')+(i.claimed_at?' · since '+new Date(i.claimed_at).toLocaleDateString():'')+(i.points||i.money?'<br><span class="mut">Holds '+i.points+' points'+(i.money?' and GH₵ '+(i.money/100).toFixed(2):'')+'</span>':'');
+    if(i.claimed)return '<span class="tag">Activated</span> but has no account record.';
+    return '<span class="tag">Blank</span> Ready. It activates with any key from the pool.'}
+  function vBt(){if(!isAdmin())return '';var i=bt.info;
+    var h='<div class="card" id="btcard"><h2>Bracelet tools</h2><p class="mut">Reset a bracelet for a new owner, or move someone’s account to a new bracelet if theirs was lost or broken.</p>'+
+      '<div class="row"><input id="bt_ref" value="'+esc(bt.ref)+'" placeholder="Code on the bracelet" autocapitalize="characters" style="flex:1;min-width:170px" onkeydown="if(event.key===\'Enter\')btFind()"><button class="go" onclick="btFind()">'+(bt.busy?'Finding…':'Find')+'</button>'+(HAS?'<button onclick="btRead()">Tap bracelet</button>':'')+'</div>';
+    if(i&&i.ok){h+='<div class="xbt-res"><div><b>'+esc(i.code)+'</b></div><div style="margin:6px 0 12px">'+status(i)+'</div>';
+      if(i.has_account&&!bt.mv)h+='<div class="row"><button class="go" onclick="btMoveOpen()">Move to a new bracelet</button><button class="bad" onclick="btReset()">Reset bracelet</button></div>';
+      else if(!i.has_account&&(i.claimed||i.retired))h+='<div class="row"><button class="bad" onclick="btReset()">Reset to blank</button></div>';
+      if(bt.mv)h+='<div class="xbt-mv"><label class="xfl" for="bt_new">New blank bracelet</label><div class="row"><input id="bt_new" value="'+esc(bt.nw)+'" placeholder="Code on the new bracelet" autocapitalize="characters" style="flex:1;min-width:170px">'+(HAS?'<button onclick="btRead(\'new\')">Tap it</button>':'')+'</div>'+
+        '<div class="row" style="margin-top:10px"><button class="go" onclick="btMove()">Move account</button><button onclick="bt_cancel()">Cancel</button></div></div>';
+      h+='</div>'}
+    return h+'</div>'}
+  window.bt_cancel=function(){bt.mv=false;stopNfc();render()};
+  var vc=vCards;vCards=function(){var h=vc.apply(this,arguments);var k='<div class="card"><h2>Blank bracelets</h2>';return h.indexOf(k)>=0?h.replace(k,vBt()+k):h+vBt()};
 })();
 </script>
 </body>
