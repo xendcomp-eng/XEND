@@ -1456,6 +1456,25 @@ html body .xtap.on .xtap-r{animation:xpulse 1.4s ease-in-out infinite}
 @keyframes xpulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.12);opacity:.6}}
 html body .xor{display:flex;align-items:center;gap:10px;margin:18px 0 4px;color:#8A8A8A;font-size:13px}
 html body .xor::before,html body .xor::after{content:'';flex:1;height:1px;background:#E3E0DA}
+html body .xprog{display:flex;gap:8px;margin:0 0 18px}
+html body .xprog>div{flex:1;display:flex;flex-direction:column;gap:6px}
+html body .xprog i{display:block;height:5px;border-radius:5px;background:#E3E0DA}
+html body .xprog .done i{background:#111111}
+html body .xprog span{font-size:12px;font-weight:600;color:#8A8A8A}
+html body .xprog .cur span{color:#111111}
+html body .xhelp{width:100%;margin-top:10px;background:#F2F0EC !important;border:0 !important;color:#111 !important;font-weight:600}
+#xguide{position:fixed;inset:0;z-index:9999;background:rgba(17,17,17,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+#xguide .xg{position:relative;width:100%;max-width:440px;background:#FFFFFF;border-radius:26px;padding:26px 22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.25);text-align:center}
+@media(min-width:700px){#xguide{align-items:center}}
+#xguide .xg-x{position:absolute;top:12px;right:12px;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;border:0;background:#F2F0EC;color:#111;font-size:15px}
+#xguide .xg-pic{background:#F2F0EC;border-radius:18px;padding:10px;margin:8px 0 16px}
+#xguide h2{margin:0 0 8px;font-size:1.3rem}
+#xguide p{margin:0;color:#4A4A4A;font-size:16px;line-height:1.5;min-height:72px}
+#xguide .xg-dots{display:flex;justify-content:center;gap:7px;margin:16px 0}
+#xguide .xg-dots span{width:8px;height:8px;border-radius:50%;background:#E3E0DA}
+#xguide .xg-dots span.on{background:#111;width:22px;border-radius:8px}
+#xguide .xg-row{display:flex;gap:10px}
+#xguide .xg-row button{flex:1;min-height:52px}
 </style>
 </head>
 <body>
@@ -5092,6 +5111,41 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
       '<button type="button" class="go xakgo" onclick="lookupCode()">Continue</button><button type="button" class="xaklink" onclick="akBack()">Back</button></div>'};
   var lk0=lookupCode;lookupCode=async function(){aStop();return lk0.apply(this,arguments)};
   var cl0=vClaim;vClaim=function(){aStop();return cl0.apply(this,arguments).replace('<div class="card xact">','<div class="card xact"><span class="xstep">Step 2 of 2</span>')};
+})();
+
+/* ===== Foolproof activation walkthrough + 3-step progress bar (Bracelet, Key, PIN) ===== */
+(function(){
+  var S='stroke="#111" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  var band='<ellipse cx="0" cy="0" rx="34" ry="12" '+S+'/><rect x="-10" y="-8" width="20" height="16" rx="4" fill="#111"/>';
+  var phone='<rect x="-26" y="-48" width="52" height="96" rx="10" '+S+'/><line x1="-8" y1="-40" x2="8" y2="-40" '+S+'/>';
+  var card='<rect x="-34" y="-22" width="68" height="44" rx="6" '+S+'/><rect x="-26" y="-14" width="22" height="22" fill="#111"/><line x1="2" y1="-8" x2="26" y2="-8" '+S+'/><line x1="2" y1="4" x2="20" y2="4" '+S+'/>';
+  function svg(b){return '<svg viewBox="0 0 240 130" width="100%" height="130" aria-hidden="true">'+b+'</svg>'}
+  var IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var G=[
+    {t:'Get these 3 things ready',d:'Your XEND bracelet, the small key card from the box, and your phone. Nothing to download.',p:svg('<g transform="translate(48,66)">'+band+'</g><g transform="translate(120,66)">'+card+'</g><g transform="translate(196,66)">'+phone+'</g>')},
+    {t:'1. Tap the bracelet on your phone',d:IOS?'Hold the bracelet near the top of your iPhone. A message pops up at the top of the screen. Tap it.':'Hold the bracelet flat against the back of your phone, near the middle. Keep it still for a second.',p:svg('<g transform="translate(140,66)">'+phone+'</g><g transform="translate(78,'+(IOS?30:66)+') rotate(-20)">'+band+'</g><path d="M104 '+(IOS?28:60)+' q8 6 0 12 M112 '+(IOS?24:56)+' q12 10 0 20" '+S+'/>')},
+    {t:'2. Scan or type your key',d:'Tap Scan and point the camera at the QR code on the key card. Or type the key: it starts with XK.',p:svg('<g transform="translate(78,66)">'+card+'</g><g transform="translate(170,66)">'+phone+'</g><path d="M110 66 h28 m-8 -7 l8 7 l-8 7" '+S+'/>')},
+    {t:'3. Your name, then Activate',d:'Type your name the way you want people to see it. Tap Activate. Your card is ready to share.',p:svg('<g transform="translate(120,66)">'+phone+'</g><circle cx="120" cy="56" r="12" '+S+'/><line x1="104" y1="80" x2="136" y2="80" '+S+'/>')},
+    {t:'4. Choose your own PIN',d:'You start on PIN 0000. The app asks you to pick a new 4 to 6 digit PIN straight away. Keep it secret.',p:svg('<g transform="translate(120,66)">'+phone+'</g><circle cx="104" cy="60" r="4" fill="#111"/><circle cx="115" cy="60" r="4" fill="#111"/><circle cx="126" cy="60" r="4" fill="#111"/><circle cx="137" cy="60" r="4" fill="#111"/>')}
+  ];
+  var gi=0;
+  function gDraw(){var o=document.getElementById('xguide');if(!o)return;var g=G[gi],last=gi===G.length-1;
+    o.innerHTML='<div class="xg" role="dialog" aria-modal="true" aria-label="How to activate"><button type="button" class="xg-x" onclick="akGuideClose()" aria-label="Close">✕</button>'+
+      '<div class="xg-pic">'+g.p+'</div><h2>'+g.t+'</h2><p>'+g.d+'</p>'+
+      '<div class="xg-dots">'+G.map(function(_,i){return '<span'+(i===gi?' class="on"':'')+'></span>'}).join('')+'</div>'+
+      '<div class="xg-row">'+(gi?'<button type="button" onclick="akGuideGo(-1)">Back</button>':'<button type="button" onclick="akGuideClose()">Skip</button>')+
+      '<button type="button" class="go" onclick="'+(last?'akGuideClose()':'akGuideGo(1)')+'">'+(last?'Got it, start':'Next')+'</button></div></div>'}
+  window.akGuide=function(){gi=0;var o=document.getElementById('xguide');if(!o){o=document.createElement('div');o.id='xguide';o.onclick=function(e){if(e.target===o)akGuideClose()};document.body.appendChild(o)}gDraw()};
+  window.akGuideGo=function(n){gi=Math.max(0,Math.min(G.length-1,gi+n));gDraw()};
+  window.akGuideClose=function(){var o=document.getElementById('xguide');if(o)o.remove();try{localStorage.setItem('xact-guide','1')}catch(e){}};
+  /* first time someone taps Activate on the website, show the guide automatically */
+  var ao=actOpen;actOpen=function(){ao.apply(this,arguments);var seen=false;try{seen=localStorage.getItem('xact-guide')==='1'}catch(e){}if(!seen)setTimeout(akGuide,60)};
+  /* progress bar on all three screens */
+  function bar(n){var L=['Bracelet','Key','PIN'];return '<div class="xprog">'+L.map(function(l,i){return '<div class="'+(i<n?'done':'')+(i===n-1?' cur':'')+'"><i></i><span>'+l+'</span></div>'}).join('')+'</div>'}
+  var help='<button type="button" class="xhelp" onclick="akGuide()">Show me how</button>';
+  var c1=vActCode;vActCode=function(){return c1.apply(this,arguments).replace('<span class="xstep">Step 1 of 2</span>',bar(1)).replace('<button type="button" class="xaklink" onclick="akBack()">Back</button>',help+'<button type="button" class="xaklink" onclick="akBack()">Back</button>')};
+  var c2=vClaim;vClaim=function(){return c2.apply(this,arguments).replace('<span class="xstep">Step 2 of 2</span>',bar(2)).replace('<button type="button" class="xaklink" onclick="akCancel()">',help+'<button type="button" class="xaklink" onclick="akCancel()">')};
+  var w3=vWallet;vWallet=function(){var h=w3.apply(this,arguments);if(wallet&&wallet.pin_temp&&!mwMode)h=h.replace('<div class="card xact">','<div class="card xact">'+bar(3));return h};
 })();
 </script>
 </body>
