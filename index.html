@@ -8,6 +8,7 @@
 <script>if(window.top!==window.self){try{window.top.location=window.self.location.href}catch(e){document.documentElement.style.display="none"}}</script>
 <script>try{var xp=sessionStorage.getItem("xp");if(xp){sessionStorage.removeItem("xp");if(/^\/[A-Za-z0-9._\/-]{1,80}$/.test(xp))history.replaceState(null,"",xp+location.search+location.hash)}}catch(e){}if(/[#?&\/]b[=\/][0-9a-f]{32}|[#?&]s=[A-Za-z0-9]|[#&]f=[0-9a-f]{6}/i.test(location.hash+location.search)||/^\/[A-Za-z0-9._-]{1,60}\/[a-z0-9]{8}\/?$/.test(location.pathname))document.documentElement.classList.add("xbooting")</script>
 <style>html.xbooting #view,html.xbooting #msg,html.xbooting #xbuildv,html.xbooting header .hin,html.xbooting .xlbar{visibility:hidden}html.xbooting main::before{content:"";display:block;width:34px;height:34px;margin:28vh auto 0;border:3px solid #E3E0DA;border-top-color:#111;border-radius:50%;animation:xspin .8s linear infinite}@keyframes xspin{to{transform:rotate(360deg)}}html body .xml-url{font-family:'Space Grotesk',monospace;font-weight:600;background:#F2F0EC;border-radius:12px;padding:12px 14px;margin:10px 0 12px;word-break:break-all}
+html body .xinl{display:inline;border:0 !important;background:none !important;padding:0 !important;min-height:0 !important;color:#111 !important;text-decoration:underline;font-weight:600;box-shadow:none !important}
 </style>
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
@@ -5339,6 +5340,57 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
 
 /* link-opened card: My wallet goes to the normal login */
 (function(){var g=xGoWallet;xGoWallet=function(){if(String(tappedKey||'').indexOf('L:')===0){card=null;wmode=null;lmode='guest';showLogin=true;render();return}return g.apply(this,arguments)}})();
+
+/* ===== Forgot PIN: code by email to the private recovery email; recovery email setting in PIN and security ===== */
+(function(){
+  var fp=null,rec={v:undefined,busy:false};
+  window.fpOpen=function(){var n=(($('gname')||{}).value||'').trim();fp={step:'who',who:n,masked:'',busy:false};render();setTimeout(function(){var i=$('fp_w');if(i&&!i.value)i.focus()},50)};
+  window.fpClose=function(){fp=null;render()};
+  window.fpSend=async function(){if(!fp||fp.busy)return;var w=(($('fp_w')||{}).value||fp.who||'').trim();if(!w){toast('Enter your username.',false);return}
+    fp.who=w;fp.busy=true;render();
+    try{var r=await sb.functions.invoke('xend-mail',{body:{who:w}});var d=r.data||{};
+      if(r.error&&!d.text)throw new Error('Could not send the code. Try again.');
+      if(!d.ok){toast(d.text||'Could not send the code.',false);fp.busy=false;render();return}
+      fp.masked=d.masked||'your email';fp.step='code';fp.busy=false;render();setTimeout(function(){var i=$('fp_c');if(i)i.focus()},50)}
+    catch(e){fp.busy=false;toast(e.message,false);render()}};
+  window.fpFinish=async function(){if(!fp||fp.busy)return;var c=(($('fp_c')||{}).value||'').replace(/\D/g,''),a=(($('fp_p1')||{}).value||'').trim(),b=(($('fp_p2')||{}).value||'').trim();
+    if(c.length!==6){toast('Enter the 6-digit code from the email.',false);return}
+    if(!/^[0-9]{4,6}$/.test(a)){toast('Your new PIN must be 4 to 6 digits.',false);return}
+    if(a!==b){toast('The two PINs do not match.',false);return}
+    fp.busy=true;render();
+    try{var r=await rpc('pin_reset_finish',{p_who:fp.who,p_code:c,p_new:a});
+      if(!r||!r.ok){fp.busy=false;toast((r&&r.text)||'Could not reset.',false);render();return}
+      key=r.token;wpin=a;wallet=await rpc('wallet',{k:key,pin_:a});wmode='open';sv('fb-guest',{k:key,pin:a});showLogin=false;fp=null;
+      q5Tone(true);toast('PIN changed. You are logged in.',true);render();window.scrollTo(0,0)}
+    catch(e){fp.busy=false;toast(e.message,false);render()}};
+  function vForgot(){
+    if(fp.step==='who')return '<div class="card xact"><div class="xact-top"><span class="xact-ic" aria-hidden="true">?</span><div><h2>Forgot your PIN?</h2><p class="mut">We will email a code to your recovery email.</p></div></div>'+
+      '<label class="xfl" for="fp_w">Username</label><input id="fp_w" value="'+esc(fp.who)+'" placeholder="e.g. atanga.lahre" autocapitalize="none" autocomplete="username" autocorrect="off" spellcheck="false" onkeydown="if(event.key===\'Enter\')fpSend()">'+
+      '<button type="button" class="go xakgo" onclick="fpSend()"'+(fp.busy?' disabled':'')+'>'+(fp.busy?'Sending…':'Email me a code')+'</button><button type="button" class="xaklink" onclick="fpClose()">Back to login</button></div>';
+    return '<div class="card xact"><div class="xact-top"><span class="xact-ok" aria-hidden="true">✉</span><div><h2>Check your email</h2><p class="mut">We sent a 6-digit code to <b>'+esc(fp.masked)+'</b>. It works for 15 minutes.</p></div></div>'+
+      '<label class="xfl" for="fp_c">Code from the email</label><input id="fp_c" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 digits" style="letter-spacing:6px;font-family:\'Space Grotesk\',monospace;font-size:22px">'+
+      '<label class="xfl" for="fp_p1">New PIN</label><input id="fp_p1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="4 to 6 digits">'+
+      '<label class="xfl" for="fp_p2">Repeat new PIN</label><input id="fp_p2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Same PIN again" onkeydown="if(event.key===\'Enter\')fpFinish()">'+
+      '<button type="button" class="go xakgo" onclick="fpFinish()"'+(fp.busy?' disabled':'')+'>'+(fp.busy?'Saving…':'Save new PIN')+'</button>'+
+      '<p class="mut xhint" style="text-align:center;margin-top:12px">No email? Check spam, or <button type="button" class="xinl" onclick="fp.step=\'who\';render()">send a new code</button>.</p>'+
+      '<button type="button" class="xaklink" onclick="fpClose()">Back to login</button></div>'}
+  var vp=vPublic;vPublic=function(){if(fp&&!wallet)return vForgot();return vp.apply(this,arguments)};
+  window.fpRef=function(){return fp};
+  var vl=vLogin;vLogin=function(){var h=vl.apply(this,arguments);if(lmode!=='guest')return h;
+    return h.replace(/(onclick="guestLogin\(\)">[^<]*<\/button>)/,'$1<button type="button" class="xaklink" style="width:auto" onclick="fpOpen()">Forgot PIN?</button>')};
+  /* PIN and security: recovery email */
+  async function recLoad(){if(rec.busy||!key||!wpin)return;rec.busy=true;try{var r=await rpc('recovery_email',{k:key,pin_:wpin});rec.v=(r&&r.ok)?(r.email||''):null}catch(e){rec.v=null}rec.busy=false;render()}
+  window.recSave=async function(){var e=(($('rec_e')||{}).value||'').trim();
+    try{var r=await rpc('recovery_email',{k:key,pin_:wpin,p_email:e});if(!r||!r.ok){toast((r&&r.text)||'Could not save.',false);return}rec.v=r.email||'';toast(e?'Recovery email saved.':'Recovery email removed.',true);render()}catch(x){toast(x.message,false)}};
+  var wv=vWallet;vWallet=function(){var h=wv.apply(this,arguments);
+    if(!wallet||mwMode||gSec!=='pin'||wallet.pin_temp)return h;
+    if(rec.v===undefined){recLoad();return h}
+    var box='<div class="card"><h2>Recovery email</h2><p class="mut">If you forget your PIN, we email a reset code here. It is private and never shown on your card.</p>'+
+      '<input id="rec_e" type="email" autocomplete="email" autocapitalize="none" value="'+esc(rec.v||'')+'" placeholder="you@example.com" style="width:100%;margin:6px 0 10px">'+
+      '<button class="go" onclick="recSave()" style="width:100%">Save recovery email</button>'+(rec.v?'':'<p class="mut" style="margin:8px 0 0;color:#B3261E">Add one so you can reset your PIN yourself.</p>')+'</div>';
+    var i=h.indexOf('<div class="card"><h2>Display</h2>');return i>=0?h.slice(0,i)+box+h.slice(i):h+box};
+  var go=guestOut;guestOut=function(){rec.v=undefined;fp=null;return go.apply(this,arguments)};
+})();
 </script>
 </body>
 </html>
