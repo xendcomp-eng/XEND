@@ -36,6 +36,12 @@ html body .xwa{display:flex;align-items:center;justify-content:center;gap:10px;b
 @keyframes xsfade{from{opacity:0}to{opacity:1}}
 html.xsheet-on,html.xsheet-on body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){#xsheet,#xsheet .xs-card{animation:none}}
+/* smart link checks */
+html body .xchk{font-size:13px;line-height:1.45;margin:6px 2px 2px;color:#5B5B5B}
+html body .xchk{background:none !important;padding:0 !important;border:0 !important}html body .xchk.xc-ok{color:#1E6B3A}html body .xchk.xc-bad{color:#B3261E}html body .xchk.xc-warn{color:#8A5A00}html body .xchk.xc-wait{color:#8A8A8A}
+html body .xchk b{color:inherit}
+html body .xchk-row{background:none !important;padding:0 !important;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+html body .xchk-b{min-height:32px !important;padding:0 12px !important;border-radius:999px !important;font-size:13px !important;font-weight:600;background:#F2F0EC !important;border:0 !important;color:#111 !important;margin:2px 4px 0 0}
 </style>
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
@@ -5516,6 +5522,71 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
     if(fresh){var i=o.querySelector('#pin,#gname,#fp_w,#fp_c');if(i&&matchMedia('(hover:hover)').matches)setTimeout(function(){i.focus()},120)}}
   var rd=render;render=function(){rd.apply(this,arguments);try{place()}catch(e){}};
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.getElementById('xsheet'))xSheetClose()});
+})();
+
+/* ===== Smart social inputs: paste-a-link, format checks, Check it's you, platform search, number/website/email checks ===== */
+(function(){
+  var SOC={
+    instagram:{n:'Instagram',re:/instagram\.com\/([A-Za-z0-9._]{1,30})/i,ok:function(u){return /^[A-Za-z0-9._]{1,30}$/.test(u)&&!/\.\./.test(u)&&!/\.$/.test(u)},at:true,s:'https://www.instagram.com/explore/search/keyword/?q=',rule:'letters, numbers, dots and underscores, up to 30'},
+    tiktok:{n:'TikTok',re:/tiktok\.com\/@([A-Za-z0-9._]{2,24})/i,ok:function(u){return /^[A-Za-z0-9._]{2,24}$/.test(u)},at:true,s:'https://www.tiktok.com/search/user?q=',rule:'2 to 24 letters, numbers, dots or underscores'},
+    x:{n:'X',re:/(?:x|twitter)\.com\/([A-Za-z0-9_]{1,15})/i,ok:function(u){return /^[A-Za-z0-9_]{1,15}$/.test(u)},at:true,s:'https://x.com/search?f=user&q=',rule:'up to 15 letters, numbers or underscores'},
+    snapchat:{n:'Snapchat',re:/snapchat\.com\/add\/([A-Za-z0-9._-]{3,15})/i,ok:function(u){return /^[A-Za-z][A-Za-z0-9._-]{2,14}$/.test(u)},at:false,s:'',rule:'3 to 15 characters, starting with a letter'},
+    telegram:{n:'Telegram',re:/(?:t\.me|telegram\.me)\/([A-Za-z0-9_]{5,32})/i,ok:function(u){return /^[A-Za-z0-9_]{5,32}$/.test(u)},at:true,s:'',rule:'5 to 32 letters, numbers or underscores'},
+    facebook:{n:'Facebook',re:/facebook\.com\/((?:profile\.php\?id=\d+)|[A-Za-z0-9.]{5,50})/i,ok:function(u){return /^[A-Za-z0-9.]{5,50}$/.test(u)||/^https?:\/\//.test(u)},at:false,s:'https://www.facebook.com/search/people/?q=',rule:'your profile name or link'},
+    youtube:{n:'YouTube',re:/youtube\.com\/(@[A-Za-z0-9._-]{3,30})/i,ok:function(u){return /^@?[A-Za-z0-9._-]{3,30}$/.test(u)||/^https?:\/\//.test(u)},at:false,s:'https://www.youtube.com/results?sp=EgIQAg%253D%253D&search_query=',rule:'your @channel or link'},
+    linkedin:{n:'LinkedIn',re:/linkedin\.com\/in\/([A-Za-z0-9-]{3,100})/i,ok:function(u){return /^[A-Za-z0-9-]{3,100}$/.test(u)||/^https?:\/\//.test(u)},at:false,s:'https://www.linkedin.com/search/results/people/?keywords=',rule:'your profile link'}
+  };
+  var TYPO={'gmial.com':'gmail.com','gmal.com':'gmail.com','gmail.co':'gmail.com','gamil.com':'gmail.com','gnail.com':'gmail.com','gmail.con':'gmail.com','yaho.com':'yahoo.com','yahoo.co':'yahoo.com','hotmal.com':'hotmail.com','hotmail.co':'hotmail.com','outlok.com':'outlook.com','iclod.com':'icloud.com','icloud.co':'icloud.com'};
+  var GH=['20','23','24','25','26','27','28','50','53','54','55','56','57','59'];
+  var timers={},seq={};
+  function typeOf(el){var m=/v_([a-z]+)$/.exec(el.id||'');return m?m[1]:null}
+  function box(el){var b=el.parentNode.querySelector('.xchk');if(!b){b=document.createElement('div');b.className='xchk';el.parentNode.appendChild(b)}return b}
+  function show(el,cls,html){var b=box(el);b.className='xchk '+(cls||'');b.innerHTML=html}
+  function btn(label,js){return '<button type="button" class="xchk-b" onclick="'+js+'">'+label+'</button>'}
+  function q(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;')}
+  function phone(v){var raw=String(v||'').trim(),d=raw.replace(/\D/g,'');if(!d)return {st:'empty'};
+    if(raw.charAt(0)!=='+'&&d.charAt(0)==='0'){if(d.length!==10)return {st:'bad',msg:'Ghana numbers have 10 digits, like 024 123 4567.'};d='233'+d.slice(1)}
+    else if(raw.charAt(0)!=='+'&&d.length===9&&GH.indexOf(d.slice(0,2))>=0)d='233'+d;
+    if(d.indexOf('233')===0){if(d.length!==12)return {st:'bad',msg:'A Ghana number needs 9 digits after +233.'};
+      if(GH.indexOf(d.slice(3,5))<0)return {st:'warn',e164:d,pretty:'+233 '+d.slice(3,5)+' '+d.slice(5,8)+' '+d.slice(8),msg:'This is not a usual Ghana mobile number. Check it.'};
+      return {st:'ok',e164:d,pretty:'+233 '+d.slice(3,5)+' '+d.slice(5,8)+' '+d.slice(8)}}
+    if(d.length<8||d.length>15)return {st:'bad',msg:'Add the country code, like +233 for Ghana.'};
+    return {st:'ok',e164:d,pretty:'+'+d}}
+  async function remote(kind,v){try{var r=await sb.functions.invoke('xend-check',{body:{kind:kind,v:v}});return r.data||null}catch(e){return null}}
+  function owner(){try{return (wallet&&wallet.name)||''}catch(e){return ''}}
+  function check(el,final){var t=typeOf(el);if(!t)return;var v=el.value.trim();var b=el.parentNode.querySelector('.xchk');
+    if(SOC[t]){var S=SOC[t];
+      var m=S.re.exec(v);if(m){var u=m[1];if(t==='youtube'&&u.charAt(0)!=='@')u='@'+u;v=(S.at?'@':'')+u.replace(/^@/,'')+(t==='youtube'&&!S.at?'':'');if(t==='youtube')v=u;el.value=v}
+      var bare=v.replace(/^@/,'');
+      var sq=S.s?btn('Search on '+S.n,"window.open('"+S.s+"'+encodeURIComponent('"+q(bare||owner())+"'),'_blank','noopener')"):'';
+      if(!v){show(el,'xc-hint',(S.s?'Not sure of your username? '+sq:'Type your username or paste your profile link.'));return}
+      if(!S.ok(bare)&&!S.ok(v)){show(el,'xc-bad','✕ That does not look like a '+S.n+' username ('+S.rule+'). '+sq);return}
+      var h=hrefOf(t,v);show(el,'xc-ok','✓ Opens <b>'+esc(String(h||'').replace(/^https?:\/\/(www\.)?/,''))+'</b><div class="xchk-row">'+btn('Check it’s you',"window.open('"+q(h)+"','_blank','noopener')")+sq+'</div>');return}
+    if(t==='whatsapp'||t==='phone'){var p=phone(v);
+      if(p.st==='empty'){show(el,'xc-hint',t==='whatsapp'?'Type the number you use on WhatsApp, like 024 123 4567.':'');return}
+      if(p.st==='bad'){show(el,'xc-bad','✕ '+p.msg);return}
+      if(final&&p.pretty&&el.value!==p.pretty)el.value=p.pretty;
+      show(el,p.st==='warn'?'xc-warn':'xc-ok',(p.st==='warn'?'! '+p.msg+' ':'✓ ')+'<b>'+esc(p.pretty)+'</b>'+(t==='whatsapp'?'<div class="xchk-row">'+btn('Test on WhatsApp',"window.open('https://wa.me/"+p.e164+"','_blank','noopener')")+'</div>':''));return}
+    if(t==='website'){if(!v){show(el,'xc-hint','Your website or shop link, like myshop.com');return}
+      var u2=/^https?:\/\//i.test(v)?v:'https://'+v;
+      if(!/^https?:\/\/[^\s\/]+\.[a-z]{2,}(\/\S*)?$/i.test(u2)){show(el,'xc-bad','✕ That does not look like a web address.');return}
+      if(final&&el.value!==u2)el.value=u2;
+      show(el,'xc-wait','Checking the site…');var id=el.id;seq[id]=(seq[id]||0)+1;var me2=seq[id];
+      remote('url',u2).then(function(r){if(seq[id]!==me2)return;
+        if(!r)show(el,'xc-warn','! Could not check the site right now. '+btn('Open it',"window.open('"+q(u2)+"','_blank','noopener')"));
+        else if(r.ok)show(el,'xc-ok','✓ Site is online'+(r.title?' · <b>'+esc(r.title)+'</b>':'')+'<div class="xchk-row">'+btn('Open it',"window.open('"+q(u2)+"','_blank','noopener')")+'</div>');
+        else show(el,'xc-bad',r.why==='dns'?'✕ This web address does not exist. Check the spelling.':'✕ This site is not responding right now.')});return}
+    if(t==='email'){if(!v){show(el,'xc-hint','');return}
+      if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v)){show(el,'xc-bad','✕ That does not look like an email address.');return}
+      var dom=v.split('@')[1].toLowerCase();if(TYPO[dom]){var fix=v.split('@')[0]+'@'+TYPO[dom];show(el,'xc-warn','! Did you mean <b>'+esc(fix)+'</b>? '+btn('Use it',"var e=document.getElementById('"+el.id+"');e.value='"+q(fix)+"';e.dispatchEvent(new Event('input',{bubbles:true}))"));return}
+      show(el,'xc-wait','Checking the email…');var id2=el.id;seq[id2]=(seq[id2]||0)+1;var me3=seq[id2];
+      remote('mail',v).then(function(r){if(seq[id2]!==me3)return;
+        if(!r)show(el,'xc-ok','✓ Looks right');else if(r.ok)show(el,'xc-ok','✓ This email domain receives mail');else show(el,'xc-bad','✕ '+esc(dom)+' cannot receive email. Check the spelling.')});return}}
+  function sched(el,ms,final){var id=el.id;clearTimeout(timers[id]);timers[id]=setTimeout(function(){check(el,final)},ms)}
+  document.addEventListener('input',function(e){var el=e.target;if(!el||el.tagName!=='INPUT'||!el.closest||!el.closest('.lk'))return;var t=typeOf(el);if(!t)return;
+    var pasted=e.inputType==='insertFromPaste';sched(el,(t==='website'||t==='email')?(pasted?150:800):(pasted?0:250),false)},true);
+  document.addEventListener('focusin',function(e){var el=e.target;if(el&&el.tagName==='INPUT'&&el.closest&&el.closest('.lk')&&typeOf(el)&&!el.parentNode.querySelector('.xchk'))check(el,false)},true);
+  document.addEventListener('focusout',function(e){var el=e.target;if(el&&el.tagName==='INPUT'&&el.closest&&el.closest('.lk')&&typeOf(el))sched(el,0,true)},true);
 })();
 </script>
 </body>
