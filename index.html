@@ -4797,6 +4797,25 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
       faq('How do I pay?','Mobile Money or card, securely through Paystack.')+'</section>';
     return h.replace('<p id="xfoot"',add+'<p id="xfoot"')};
 })();
+
+/* ===== Essentials-only home for people who are not in an event or tour (Dec 2026) =====
+   Class, luggage, chat, activities, event tokens and the money wallet show only when the
+   guest belongs to an event or tour (wallet.in_event). Older databases without the flag keep everything. */
+(function(){
+  function cutEl(h,start){var i=h.indexOf(start);if(i<0)return h;var re=/<(\/?)div\b[^>]*>/g,m,d=0;re.lastIndex=i;
+    while((m=re.exec(h))){if(m[1]==='')d++;else{d--;if(d===0)return h.slice(0,i)+h.slice(m.index+m[0].length)}}return h}
+  var hide={lug:1,cls:1,acts:1};
+  var wal0=vWallet;
+  vWallet=function(){
+    if(!wallet||mwMode||wallet.in_event!==false)return wal0.apply(this,arguments);
+    if(gSec&&hide[gSec])gSec='';
+    var off=clG.off,h;clG.off=true;
+    try{h=wal0.apply(this,arguments)}finally{clG.off=off}
+    if(gSec)return h;
+    h=h.replace(/<button class="qtile" onclick="(?:tGo\('(?:lug|acts|cls)'\)|chatOpenUI\(\))">[\s\S]*?<\/button>/g,'');
+    h=cutEl(h,'<div class="qcmp');
+    return h};
+})();
 </script>
 </body>
 </html>
