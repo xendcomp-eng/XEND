@@ -10,7 +10,8 @@
 <script>
 /* view mode: auto | mobile | desktop (saved on this device) */
 (function(){var K='xv-view',D=document.documentElement;
-function get(){try{var v=localStorage.getItem(K);return v==='mobile'||v==='desktop'?v:'auto'}catch(e){return 'auto'}}
+try{localStorage.removeItem(K)}catch(e){}
+function get(){return 'auto'}
 function eff(p){return p==='auto'?(window.innerWidth>=900?'desktop':'mobile'):p}
 window.xvApply=function(p){p=p||get();
   var vp=document.getElementById('vp');
@@ -1357,9 +1358,11 @@ html body .xhero-end{margin:36px 0 8px;padding-top:28px;border-top:1px solid var
 /* homepage (clean light) */
 html body .xlnav{display:flex;gap:22px;flex-wrap:wrap;margin:2px 0 18px;font-size:15px}
 html body .xlnav a{color:#111111;text-decoration:none;padding:8px 0}
-html body .xlhero{display:flex;flex-wrap:wrap;gap:28px;align-items:center;margin:4px 0 24px}
-html body .xlbuy{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:16px}
-html body .xlbuy h1{margin:0;font-size:clamp(2.1rem,6vw,3.5rem);line-height:1.04;letter-spacing:-1.2px;text-wrap:balance}
+html body .xlhero{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;margin:4px 0 24px}
+@media (min-width:900px){html body .xlhero{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-areas:'pic intro' 'pic buy';column-gap:48px;row-gap:22px;align-items:start}html body .xlpic{grid-area:pic}html body .xlintro{grid-area:intro;align-self:end}html body .xlbuy{grid-area:buy}}
+html body .xlintro{display:flex;flex-direction:column;gap:14px}
+html body .xlbuy{min-width:0;display:flex;flex-direction:column;gap:18px}
+html body .xlintro h1{margin:0;font-size:clamp(2.1rem,6vw,3.5rem);line-height:1.04;letter-spacing:-1.2px;text-wrap:balance}
 html body .xllead{margin:0;font-size:1.08rem;line-height:1.6;color:#3F3F3F;max-width:480px}
 html body .xlseg{display:inline-flex;align-self:flex-start;background:#F2F0EC;border-radius:999px;padding:4px;gap:4px}
 html body .xlseg button{border:none;background:transparent;min-height:40px;padding:8px 16px}
@@ -1367,15 +1370,29 @@ html body .xlseg button.on{background:#FFFFFF;color:#111111;border-color:transpa
 html body .xlseg small{color:#8A8A8A;font-weight:500}
 html body .xlprice{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 html body .xlprice b{font-family:'Space Grotesk',sans-serif;font-size:2.2rem;font-weight:600}
-html body .xlprice span,html body .xlnote{color:#5B5B5B;font-size:14px}
-html body .xlsw{display:flex;gap:4px;flex-wrap:wrap}
-html body .xlsw button{width:33px;height:33px;min-height:33px;padding:3px;border-radius:50%;border:2px solid transparent;background:#FFFFFF}
-html body .xlsw button.on{border-color:#111111}
-html body .xlsw span{display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
-html body .xlcta{align-self:flex-start;min-height:54px;padding:0 34px;font-size:1.05rem}
+html body .xlprice span,html body .xlnote-unused{color:#5B5B5B;font-size:14px}
+html body .xlcol{display:flex;flex-direction:column;gap:10px}
+html body .xlcolh{display:flex;align-items:baseline;gap:8px;font-size:15px}
+html body .xlcolh span{color:#5B5B5B}
+html body .xlcolh b{font-weight:600}
+html body .xlcolh em{font-style:normal;font-size:13px;color:#5B5B5B;background:#F2F0EC;border-radius:999px;padding:2px 9px}
+html body .xlcolh em.std{background:#E8F3EC;color:#1E6B3A}
+html body .xlsw{display:flex;flex-wrap:nowrap;gap:0;margin:0 -4px;overflow-x:auto;scrollbar-width:none}
+html body .xlsw::-webkit-scrollbar{display:none}
+html body .xlsw button{flex:0 0 38px;width:38px;height:44px;min-width:38px;min-height:44px;padding:0;margin:0;border:none !important;border-radius:50%;background:transparent !important;display:flex;align-items:center;justify-content:center;-webkit-appearance:none;appearance:none;cursor:pointer;box-shadow:none !important}
+html body .xlsw button:hover span{transform:scale(1.08)}
+html body .xlsw button.on span{box-shadow:0 0 0 2px #FFFFFF,0 0 0 4px #111111}
+html body .xlsw span{flex:none;display:block;width:28px;height:28px;aspect-ratio:1/1;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);transition:transform .15s ease,box-shadow .15s ease}
+html body .xlsw button.light span{box-shadow:inset 0 0 0 1px #D9D6D0}
+html body .xlsw button.light.on span{box-shadow:inset 0 0 0 1px #D9D6D0,0 0 0 2px #FFFFFF,0 0 0 4px #111111}
+html body .xlbuyrow{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#FFFFFF;border:1px solid var(--line);border-radius:22px;padding:14px 14px 14px 20px}
+html body .xlbuyrow .xlprice{flex-direction:column;align-items:flex-start;gap:0}
+html body .xlbuyrow .xlprice b{font-size:1.8rem;line-height:1.1}
+html body .xlcta{min-height:52px;padding:0 28px;font-size:1.02rem}
+html body .xlbuyrow .xlcta{flex:1 1 170px}
 html body .xlticks{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:#3F3F3F}
 html body .xltick{display:flex;align-items:center;gap:7px}
-html body .xlpic{flex:1 1 300px;min-width:0;position:relative;background:#F2F0EC;border-radius:28px;aspect-ratio:1/1;max-width:520px;overflow:hidden;margin:0 auto}
+html body .xlpic{position:relative;background:#F2F0EC;border-radius:28px;aspect-ratio:1/1;width:100%;max-width:560px;overflow:hidden;margin:0 auto}
 html body .xlpic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 html body .xlphone{position:absolute;right:5%;bottom:5%;width:36%;aspect-ratio:9/18.5;background:#111111;border-radius:22px;padding:5px;box-shadow:0 18px 36px -12px rgba(0,0,0,.4)}
 html body .xlscr{width:100%;height:100%;background:#F7F6F3;border-radius:17px;display:flex;flex-direction:column;align-items:center;padding:8px 6px;gap:3px;overflow:hidden;font-size:7px}
@@ -3539,7 +3556,7 @@ var vLogin3=vLogin;vLogin=function(){var h=vLogin3.apply(this,arguments);
 boot();
 loadCms().then(function(){var ae=document.activeElement;if(!(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)))render()});
 </script>
-<button id="vmode" type="button" onclick="xvCycle()" aria-label="Switch between auto, mobile and desktop view"></button>
+
 <script>window.xvApply&&window.xvApply()</script>
 <script>
 /* detect the phone and the real visible screen, then keep the page inside it */
@@ -4904,14 +4921,13 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
     if(!xcms)return land0.apply(this,arguments);
     var P=prods(),p=cur();
     var h='<nav class="xlnav" aria-label="Page"><a href="javascript:void 0" onclick="xlGo(\'xlshop\')">Shop</a><a href="javascript:void 0" onclick="xlGo(\'xhow\')">How it works</a><a href="javascript:void 0" onclick="xlGo(\'xfaq\')">FAQ</a><a href="javascript:void 0" onclick="xBtn(\'l_wallet\')">Log in</a></nav>';
-    h+='<section class="xlhero"><div class="xlbuy"><h1>'+esc(xv('hero_title','Your contact card, on your wrist.'))+'</h1><p class="xllead">'+xhtml(xv('hero_subtitle','Tap the XEND bracelet on any phone and your name, number and socials pop up. No app, no typing.'))+'</p>';
-    if(p){var so=xStat(p)==='sold_out',C=xCols(p),sc=xColSel(p);
-      if(P.length>1)h+='<div class="xlseg" role="group" aria-label="Choose a bracelet">'+P.map(function(x){return '<button type="button" class="'+(x.id===p.id?'on':'')+'" onclick="xlPick(\''+esc(x.id)+'\')">'+esc(x.tier_name||x.title)+(xStat(x)==='sold_out'?' <small>Sold out</small>':'')+'</button>'}).join('')+'</div>';
-      h+='<div class="xlprice"><b>'+money(priceOf(p))+'</b><span>'+esc(p.tier_name||p.title)+(sc?' · '+esc(sc.name):'')+'</span></div>';
-      if(C.length>1)h+='<div class="xlsw">'+C.map(function(c){return '<button type="button" aria-label="'+esc(c.name)+'" title="'+esc(c.name)+'" class="'+(sc&&sc.id===c.id?'on':'')+'" onclick="xlCol(\''+esc(p.id)+'\',\''+esc(c.id)+'\')"><span style="background:'+esc(c.hex)+'"></span></button>'}).join('')+'</div><span class="xlnote">Black is standard'+(C.some(function(c){return Number(c.extra)>0})?' · other colours +'+money(Math.max.apply(null,C.map(function(c){return Number(c.extra)||0}))):'')+'</span>';
-      h+=so?'<button type="button" class="xlcta" disabled>Sold out</button>':'<button type="button" class="go xlcta" onclick="ordOpen(\''+esc(p.id)+'\')">Pre-order now</button>';}
-    h+='<div class="xlticks">'+tick('Mobile Money or card')+tick('Works with iPhone and Android')+tick('No battery, no charging')+'</div></div>';
-    h+='<div class="xlpic">'+(p&&imgOf(p)?'<img src="'+esc(imgOf(p))+'" alt="'+esc(p.title)+'">':'')+phone()+'</div></section>';
+    h+='<section class="xlhero"><div class="xlintro"><h1>'+esc(xv('hero_title','Your contact card, on your wrist.'))+'</h1><p class="xllead">'+xhtml(xv('hero_subtitle','Tap the XEND bracelet on any phone and your name, number and socials pop up. No app, no typing.'))+'</p></div>';
+    h+='<div class="xlpic">'+(p&&imgOf(p)?'<img src="'+esc(imgOf(p))+'" alt="'+esc(p.title)+'">':'')+phone()+'</div><div class="xlbuy">';
+    if(p){var so=xStat(p)==='sold_out',C=xCols(p),sc=xColSel(p),ex=sc?Number(sc.extra)||0:0;
+      if(P.length>1)h+='<div class="xlseg" role="group" aria-label="Choose a bracelet">'+P.map(function(x){return '<button type="button" class="'+(x.id===p.id?'on':'')+'" aria-pressed="'+(x.id===p.id)+'" onclick="xlPick(\''+esc(x.id)+'\')">'+esc(x.tier_name||x.title)+(xStat(x)==='sold_out'?' <small>Sold out</small>':'')+'</button>'}).join('')+'</div>';
+      if(C.length>1)h+='<div class="xlcol"><div class="xlcolh"><span>Colour</span><b>'+esc(sc?sc.name:'')+'</b>'+(ex?'<em>+'+money(ex)+'</em>':'<em class="std">Standard</em>')+'</div><div class="xlsw" role="radiogroup" aria-label="Colour">'+C.map(function(c){var on=sc&&sc.id===c.id;return '<button type="button" role="radio" aria-checked="'+(!!on)+'" aria-label="'+esc(c.name)+(Number(c.extra)>0?', plus '+esc(money(Number(c.extra))):'')+'" title="'+esc(c.name)+'" class="'+(on?'on':'')+(/^#?f{3,6}$/i.test(String(c.hex).replace('#',''))?' light':'')+'" onclick="xlCol(\''+esc(p.id)+'\',\''+esc(c.id)+'\')"><span style="background:'+esc(c.hex)+'"></span></button>'}).join('')+'</div></div>';
+      h+='<div class="xlbuyrow"><div class="xlprice"><b>'+money(priceOf(p))+'</b><span>'+esc(p.tier_name?'XEND '+p.tier_name:p.title)+(sc?' · '+esc(sc.name):'')+'</span></div>'+(so?'<button type="button" class="xlcta" disabled>Sold out</button>':'<button type="button" class="go xlcta" onclick="ordOpen(\''+esc(p.id)+'\')">Pre-order now</button>')+'</div>';}
+    h+='<div class="xlticks">'+tick('Mobile Money or card')+tick('Works with iPhone and Android')+tick('No battery, no charging')+'</div></div></section>';
     h+='<section class="xsec" id="xlshop"><h2>Choose your XEND</h2><div class="xlcards">'+P.map(function(x){var so=xStat(x)==='sold_out',f=feats(x);
       return '<div class="xlcard'+(x.plan==='base'?' best':'')+'"><div class="xlch"><h3>'+esc(x.tier_name?'XEND '+x.tier_name:x.title)+'</h3><span class="tag '+(so?'':'ok')+'">'+(so?'Sold out':'In stock')+'</span></div><b class="xlcp">'+money(Number(x.price||0))+'</b>'+
         (f.length?'<ul>'+f.map(function(n){return '<li>'+esc(n)+'</li>'}).join('')+'</ul>':(x.description?'<p class="mut">'+esc(x.description)+'</p>':''))+
