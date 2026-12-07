@@ -6,8 +6,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <script>if(window.top!==window.self){try{window.top.location=window.self.location.href}catch(e){document.documentElement.style.display="none"}}</script>
-<script>try{var xp=sessionStorage.getItem("xp");if(xp){sessionStorage.removeItem("xp");if(/^\/[A-Za-z0-9._\/-]{1,80}$/.test(xp))history.replaceState(null,"",xp+location.search+location.hash)}}catch(e){}if(/[#?&\/]b[=\/][0-9a-f]{32}|[#?&]s=[A-Za-z0-9]|[#&]f=[0-9a-f]{6}/i.test(location.hash+location.search)||/^\/[A-Za-z0-9._-]{1,60}\/[a-z0-9]{8}\/?$/.test(location.pathname))document.documentElement.classList.add("xbooting")</script>
-<style>html.xbooting #view,html.xbooting #msg,html.xbooting #xbuildv,html.xbooting header .hin,html.xbooting .xlbar{visibility:hidden}html.xbooting main::before{content:"";display:block;width:34px;height:34px;margin:28vh auto 0;border:3px solid #E3E0DA;border-top-color:#111;border-radius:50%;animation:xspin .8s linear infinite}@keyframes xspin{to{transform:rotate(360deg)}}html body .xml-url{font-family:'Space Grotesk',monospace;font-weight:600;background:#F2F0EC;border-radius:12px;padding:12px 14px;margin:10px 0 12px;word-break:break-all}
+<script>try{var xp=sessionStorage.getItem("xp");if(xp){sessionStorage.removeItem("xp");if(/^\/[A-Za-z0-9._\/-]{1,80}$/.test(xp))history.replaceState(null,"",xp+location.search+location.hash)}}catch(e){}if(/[#?&\/]b[=\/][0-9a-f]{32}|[#?&]s=[A-Za-z0-9]|[#&]f=[0-9a-f]{6}/i.test(location.hash+location.search)||/^\/[A-Za-z0-9._-]{1,60}\/[a-z0-9]{8}\/?$/.test(location.pathname))document.documentElement.classList.add("xbooting");(function(){try{var m=(location.hash+location.search).match(/[#?&\/]b[=\/]([0-9a-f]{32})/i);if(!m)return;var k=m[1].toLowerCase(),K="sb_publishable_pyjdDTRequIqNNw8L_om0w_mYkvcOL1";window.__cardEarly={k:k,p:fetch("https://lczfcbjnafaknxlkqlbs.supabase.co/rest/v1/rpc/card",{method:"POST",headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify({k:k})}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};try{var c=JSON.parse(localStorage.getItem("xc-"+k)||"null");if(c&&c.name)window.__cardCache={k:k,c:c}}catch(e){}}catch(e){}})();</script>
+<style>html.xbooting #view,html.xbooting #msg,html.xbooting #xbuildv,html.xbooting header .hin,html.xbooting .xlbar{visibility:hidden}html.xbooting main::before{content:"";display:block;max-width:440px;height:520px;margin:28px auto 0;padding:0 18px;box-sizing:border-box;background:radial-gradient(circle at 50% 70px,#E7E3DC 62px,transparent 63px) no-repeat,linear-gradient(#E7E3DC,#E7E3DC) 50% 160px/190px 26px no-repeat,linear-gradient(#EFECE6,#EFECE6) 50% 200px/240px 14px no-repeat,linear-gradient(#FFFFFF,#FFFFFF) 0 246px/31% 104px no-repeat,linear-gradient(#FFFFFF,#FFFFFF) 50% 246px/31% 104px no-repeat,linear-gradient(#FFFFFF,#FFFFFF) 100% 246px/31% 104px no-repeat,linear-gradient(#FFFFFF,#FFFFFF) 0 362px/31% 104px no-repeat,linear-gradient(#FFFFFF,#FFFFFF) 50% 362px/31% 104px no-repeat,linear-gradient(#FFFFFF,#FFFFFF) 100% 362px/31% 104px no-repeat,linear-gradient(#E7E3DC,#E7E3DC) 50% 486px/100% 50px no-repeat;background-origin:content-box;background-clip:content-box;animation:xsk 1.1s ease-in-out infinite alternate}@keyframes xsk{from{opacity:.55}to{opacity:1}}html body .xml-url{font-family:'Space Grotesk',monospace;font-weight:600;background:#F2F0EC;border-radius:12px;padding:12px 14px;margin:10px 0 12px;word-break:break-all}
 html body .xinl{display:inline;border:0 !important;background:none !important;padding:0 !important;min-height:0 !important;color:#111 !important;text-decoration:underline;font-weight:600;box-shadow:none !important}
 </style>
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1557,7 +1557,7 @@ function clearArm(){armed=null;sv('fb-armed',null)}
 
 async function boot(){
   payCapture();
-  if(cfg){sb=supabase.createClient(cfg.url,cfg.key);try{var tk0=tokenFrom(location.hash||location.search);if(tk0&&!window.__cardPre)window.__cardPre={k:tk0,p:rpc('card',{k:tk0}).catch(function(){return null})}}catch(e){}
+  if(cfg){sb=supabase.createClient(cfg.url,cfg.key);try{var tk0=tokenFrom(location.hash||location.search);if(tk0&&!window.__cardPre)window.__cardPre=(window.__cardEarly&&window.__cardEarly.k===tk0)?window.__cardEarly:{k:tk0,p:rpc('card',{k:tk0}).catch(function(){return null})}}catch(e){}
     var P0=await Promise.all([rpc('cfg_get').catch(function(){return null}),sb.auth.getSession()]);FX=P0[0]||FX;var s=P0[1].data.session;if(s)await loadMe();
     var fm=String(location.hash||'').match(/[#&]f=([0-9a-f]{6})/i);if(fm){try{history.replaceState(null,'',location.pathname)}catch(e){}await friendLink(fm[1].toUpperCase());return}
     var sn=serialFrom(location.hash||location.search);if(sn){try{history.replaceState(null,'',location.pathname)}catch(e){}await onSerial(sn);return}
@@ -5410,6 +5410,13 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
 /* fast card: reuse the card request started at the very beginning of boot; end the spinner the moment the card is drawn */
 (function(){var r0=rpc;rpc=function(n,a){var c=window.__cardPre;if(n==='card'&&c&&a&&a.k===c.k){window.__cardPre=null;return c.p}return r0.apply(this,arguments)};
   var rd=render;render=function(){rd.apply(this,arguments);if(window.xBootReady)xBootReady()}})();
+
+/* repeat taps: show the remembered card at once, then refresh it quietly */
+(function(){var C=window.__cardCache;
+  if(C&&!me&&!wallet){try{card=C.c;tappedKey=C.k;document.documentElement.classList.remove('xbooting');render()}catch(e){}}
+  var rd=render;render=function(){rd.apply(this,arguments);
+    try{if(card&&card.name&&/^[0-9a-f]{32}$/.test(String(tappedKey||''))&&!me){var key='xc-'+tappedKey,j=JSON.stringify(card);if(localStorage.getItem(key)!==j){localStorage.setItem(key,j);
+      var L=JSON.parse(localStorage.getItem('xc-list')||'[]').filter(function(x){return x!==key});L.unshift(key);L.slice(30).forEach(function(x){localStorage.removeItem(x)});localStorage.setItem('xc-list',JSON.stringify(L.slice(0,30)))}}}catch(e){}}})();
 </script>
 </body>
 </html>
