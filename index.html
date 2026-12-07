@@ -2084,7 +2084,7 @@ function vStaff(){
   if(!T.some(function(t){return t[0]===tab}))tab=T[0][0];
   return '<div class="row tabs" style="margin-bottom:14px">'+T.map(function(t){return '<button class="'+(tab===t[0]?'on':'')+'" onclick="setTab(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')+'</div>'+({home:vHome,top:vTop,till:vTill,cards:vCards,events:vEvents,buys:vBuys,vendors:vVendors,team:vTeam,groups:vGroups,import:vImport,set:vSet,ledger:vLedger})[tab]()}
 /* ================= blank bracelets: guest signs up and claims the bracelet ================= */
-var claimTok=null,claimSerial=null,claimCode='',actStep=null,clmBusy=false,blankSt=null,lastBatch=null,bq=null;
+var claimTok=null,claimSerial=null,claimCode='',actStep=null,clmBusy=false,blankSt=null,lastBatch=null,lastKeys=null,bq=null;
 
 /* a tag was tapped: if it is a blank, start activation (guest) or tell staff (admin) */
 var onKey0=onKey;
@@ -2126,29 +2126,30 @@ async function lookupCode(){var c=$('acode').value.trim();if(!c){say('Enter the 
     claimTok=r.token;claimCode=c.toUpperCase();actStep=null;render()}
   catch(e){say(e.message,false);render()}}
 /* claim = (1) enter the user ID from your purchase, (2) choose a username and PIN. No ID, no account. */
-var clmFor=null,clmStep='id',clmId='',clmName='',clmU='';
+var clmFor=null,clmStep='id',clmId='',clmName='',clmU='',clmNm='';
 function vClaim(){
   var ref=claimTok||claimSerial;if(clmFor!==ref){clmFor=ref;clmStep=claimSerial?'intro':'id';clmId='';clmName='';clmU=''}
   if(clmStep==='intro')return '<div class="card" style="text-align:center"><h2>New bracelet</h2><p class="mut">Serial <b>'+esc(claimCode)+'</b> has not been activated yet.</p><button class="go" style="width:100%" onclick="clmStep=\'id\';render()">Activate bracelet</button><div class="row" style="margin-top:12px"><button onclick="claimSerial=null;clmFor=null;render()">Cancel</button></div></div>';
-  if(clmStep==='choose')return '<div class="card"><h2>Hi '+esc(clmName.split(' ')[0])+'</h2><p class="mut">Choose your username and PIN. They become your login for this bracelet.</p>'+
-    '<div style="display:flex;flex-direction:column;gap:10px"><input id="clm_u" placeholder="Choose a username" autocapitalize="none" autocomplete="username" value="'+esc(clmU)+'"><input id="clm_p" type="password" inputmode="numeric" maxlength="6" placeholder="Choose a PIN (4 to 6 digits)" autocomplete="new-password"><input id="clm_p2" type="password" inputmode="numeric" maxlength="6" placeholder="Repeat the PIN" autocomplete="new-password"></div>'+
+  if(clmStep==='choose')return '<div class="card"><h2>'+(clmName?'Hi '+esc(clmName.split(' ')[0]):'Key accepted')+'</h2><p class="mut">'+(clmName?'':'Enter your name, then ')+'Choose your username and PIN. They become your login for this bracelet.</p>'+
+    '<div style="display:flex;flex-direction:column;gap:10px">'+(clmName?'':'<input id="clm_n" placeholder="Your full name" autocomplete="name" value="'+esc(clmNm)+'">')+'<input id="clm_u" placeholder="Choose a username" autocapitalize="none" autocomplete="username" value="'+esc(clmU)+'"><input id="clm_p" type="password" inputmode="numeric" maxlength="6" placeholder="Choose a PIN (4 to 6 digits)" autocomplete="new-password"><input id="clm_p2" type="password" inputmode="numeric" maxlength="6" placeholder="Repeat the PIN" autocomplete="new-password"></div>'+
     '<p class="mut">Username: 3 to 20 letters, numbers, dot or underscore.</p><div class="row"><button class="go" onclick="claimFinish()">Activate bracelet</button><button onclick="clmStep=\'id\';render()">Back</button></div></div>';
-  return '<div class="card"><h2>Activate your bracelet</h2><p class="mut">'+(claimSerial?'Serial':'Product ID')+' <b>'+esc(claimCode)+'</b>. Enter the user ID you were given when you bought it.</p>'+
-    '<div class="row"><input id="clm_id" placeholder="Your user ID" autocapitalize="characters" autocomplete="off" value="'+esc(clmId)+'" style="flex:1;min-width:180px"><button class="go" onclick="claimCheck()">Continue</button></div>'+
+  return '<div class="card"><h2>Activate your bracelet</h2><p class="mut">'+(claimSerial?'Serial':'Product ID')+' <b>'+esc(claimCode)+'</b>. Enter the activation key from your package (or the user ID you were given).</p>'+
+    '<div class="row"><input id="clm_id" placeholder="Activation key, e.g. XK-7Q2M-F4TD" autocapitalize="characters" autocomplete="off" value="'+esc(clmId)+'" style="flex:1;min-width:180px"><button class="go" onclick="claimCheck()">Continue</button></div>'+
     bidSaved()+'<div class="row" style="margin-top:12px"><button onclick="claimTok=null;claimSerial=null;clmFor=null;render()">Cancel</button></div></div>'}
 function clmErr(t){say(t,false);render()}
-async function claimCheck(){if(clmBusy)return;clmId=(($('clm_id')||{}).value||'').trim();if(!clmId)return clmErr('Enter your user ID.');
-  clmBusy=true;try{var r=await (claimSerial?rpc('serial_claim_id_check',{s:claimSerial,uid:clmId}):rpc('claim_id_check',{k:claimTok,uid:clmId}));if(!r.ok){clmBusy=false;return clmErr(r.text)}clmName=r.name;clmStep='choose'}catch(e){say(e.message,false)}clmBusy=false;render()}
-async function claimFinish(){if(clmBusy)return;var u=(($('clm_u')||{}).value||'').trim().toLowerCase(),p=($('clm_p')||{}).value||'',p2=($('clm_p2')||{}).value||'';clmU=u;
+async function claimCheck(){if(clmBusy)return;clmId=(($('clm_id')||{}).value||'').trim();if(!clmId)return clmErr('Enter your activation key.');
+  clmBusy=true;try{var r=await (claimSerial?rpc('serial_claim_id_check',{s:claimSerial,uid:clmId}):rpc('claim_id_check',{k:claimTok,uid:clmId}));if(!r.ok){clmBusy=false;return clmErr(r.text)}clmName=r.name||'';clmStep='choose'}catch(e){say(e.message,false)}clmBusy=false;render()}
+async function claimFinish(){if(clmBusy)return;var u=(($('clm_u')||{}).value||'').trim().toLowerCase(),p=($('clm_p')||{}).value||'',p2=($('clm_p2')||{}).value||'',nm=((($('clm_n')||{}).value)||'').trim();clmU=u;if($('clm_n'))clmNm=nm;
+  if(!clmName&&(nm.length<2||nm.length>60))return clmErr('Enter your name.');
   if(!/^[a-z0-9_.]{3,20}$/.test(u))return clmErr('Username: 3 to 20 letters, numbers, dot or underscore.');
   if(!/^[0-9]{4,6}$/.test(p))return clmErr('PIN must be 4 to 6 digits.');
   if(p!==p2)return clmErr('The two PINs do not match.');
   clmBusy=true;
-  try{var r=await (claimSerial?rpc('serial_claim_with_id',{s:claimSerial,uid:clmId,u:u,pin_:p}):rpc('claim_with_id',{k:claimTok,uid:clmId,u:u,pin_:p}));
+  try{var r=await (claimSerial?rpc('serial_claim_with_id',{s:claimSerial,uid:clmId,u:u,pin_:p,nm:nm||null}):rpc('claim_with_id',{k:claimTok,uid:clmId,u:u,pin_:p,nm:nm||null}));
     if(!r.ok){clmBusy=false;return clmErr(r.text)}
     key=r.token;wpin=p;wallet=await rpc('wallet',{k:key,pin_:wpin});
     if(!wallet){claimTok=null;claimSerial=null;clmFor=null;clmBusy=false;showLogin=true;lmode='guest';return clmErr('Bracelet activated, but the wallet did not open. Log in with username '+u+' and your PIN.')}
-    wmode='open';sv('fb-guest',{k:key,pin:wpin});claimTok=null;claimSerial=null;clmFor=null;clmId='';
+    wmode='open';sv('fb-guest',{k:key,pin:wpin});claimTok=null;claimSerial=null;clmFor=null;clmId='';clmNm='';
     say('Bracelet activated. Welcome, '+r.name.split(' ')[0]+'. Log in later with username '+u+' and your PIN.',true)}
   catch(e){say(e.message,false)}
   clmBusy=false;render()}
@@ -2167,10 +2168,11 @@ loadAdm=async function(){try{blankSt=await rpc('blank_stats',{eid:null})}catch(e
 var vCards0=vCards;
 vCards=function(){return vBlank()+vCards0()};
 function vBlank(){
-  var s=blankSt,h='<div class="card"><h2>Blank bracelets</h2><p class="mut">Make bracelets with no owner. Write the link onto each tag (or send the CSV to your manufacturer). Whoever gets a bracelet signs up and it becomes their account.</p>';
-  h+=s?'<div class="row sp"><span>In stock <b>'+s.unclaimed+'</b></span><span>Activated <b>'+s.claimed+'</b></span><span>Total <b>'+s.total+'</b></span></div>':'<p class="mut">Not set up yet. Run xend-blank-bracelets.sql in Supabase.</p>';
+  var s=blankSt,h='<div class="card"><h2>Blank bracelets</h2><p class="mut">Generate makes the bracelets <b>and the same number of activation keys</b>. Any unused key activates any blank bracelet, so put one key card in each package in any order. Every key starts the buyer on XEND Base; they can upgrade to Pro 1 themselves.</p>';
+  h+=s?'<div class="row sp"><span>In stock <b>'+s.unclaimed+'</b></span><span>Keys unused <b>'+(s.keys_unused==null?'-':s.keys_unused)+'</b></span><span>Activated <b>'+s.claimed+'</b></span><span>Total <b>'+s.total+'</b></span></div>'+
+    (s.keys_unused!=null&&s.unclaimed>s.keys_unused?'<p class="mut" style="margin-top:8px">'+(s.unclaimed-s.keys_unused)+' bracelet'+(s.unclaimed-s.keys_unused===1?'':'s')+' in stock have no key yet.</p><button onclick="keyTopUp('+(s.unclaimed-s.keys_unused)+')">Make '+(s.unclaimed-s.keys_unused)+' key'+(s.unclaimed-s.keys_unused===1?'':'s')+' to match stock</button>':''):'<p class="mut">Not set up yet. Run xend-blank-bracelets.sql in Supabase.</p>';
   h+='<div class="row" style="margin-top:10px"><input id="bn" type="number" min="1" max="10000" step="1" placeholder="How many?" style="width:120px"><select id="be">'+evOpts('')+'</select><button class="go" onclick="blankMake()">Generate</button></div>';
-  h+='<div class="row" style="margin-top:10px"><button onclick="blankCsv()">Download unclaimed (CSV)</button>'+(lastBatch?'<button onclick="dlCsv(lastBatch,\'new-bracelets.csv\')">Download last batch ('+lastBatch.length+')</button>'+(HAS&&!bq?'<button onclick="bqStart()">Write tags with this phone</button>':''):'')+'</div></div>';
+  h+='<div class="row" style="margin-top:10px"><button onclick="keySheet()">Print unused keys</button><button onclick="keyCsv()">Download unused keys (CSV)</button><button onclick="blankCsv()">Download unclaimed bracelets (CSV)</button>'+(lastKeys&&lastKeys.length?'<button class="go" onclick="keyPrint(lastKeys)">Print this batch\u2019s '+lastKeys.length+' keys</button>':'')+(lastBatch?'<button onclick="dlCsv(lastBatch,\'new-bracelets.csv\')">Download last batch ('+lastBatch.length+')</button>'+(HAS&&!bq?'<button onclick="bqStart()">Write tags with this phone</button>':''):'')+'</div></div>';
   if(bq){var it=bq.list[bq.i];
     h+='<div class="card"><h2>Writing tags: '+(bq.i+1)+' of '+bq.list.length+'</h2><div class="bal" style="font-size:1.6rem">'+esc(it.code)+'</div>'+
     (bq.ok?'<p class="mut">Written. Label the bracelet with this code, then move it away from the phone.</p><div class="row">'+(bq.i+1<bq.list.length?'<button class="go" onclick="bqNext()">Next bracelet</button>':'<button class="go" onclick="bqStop()">Finish</button>')+'<button class="bad" onclick="bqStop()">Stop</button></div>':
@@ -2178,7 +2180,16 @@ function vBlank(){
   return h}
 async function blankMake(){var n=parseInt($('bn').value,10);if(!(n>0&&n<=10000)){say('Enter a number from 1 to 10000.',false);return render()}
   if(n>=1000&&!confirm('Create '+n+' blank bracelets?'))return;
-  try{lastBatch=await rpc('blank_create',{n:n,p_event:$('be').value||null});say(n+' blank bracelets created. Download the CSV or write the tags now.',true);await loadAdm()}catch(e){say(e.message,false);render()}}
+  try{var r=await rpc('batch_create',{n:n,p_event:$('be').value||null});lastBatch=r.bracelets;lastKeys=r.keys;say(n+' bracelets and '+r.keys.length+' activation keys created. Print the keys, then write the tags.',true);await loadAdm()}catch(e){say(e.message,false);render()}}
+/* activation keys: any unused key activates any blank bracelet */
+async function keyTopUp(n){if(!confirm('Make '+n+' activation key'+(n===1?'':'s')+'?'))return;try{lastKeys=await rpc('key_create',{n:n});say(lastKeys.length+' keys made. Print them now.',true);await loadAdm()}catch(e){say(e.message,false);render()}}
+async function keyUnused(){var L=await rpc('key_list',{only_unused:true});return (L||[]).map(function(x){return x.key})}
+async function keyCsv(){try{var K=await keyUnused();if(!K.length){say('No unused keys.',false);return render()}
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([['activation_key'].concat(K).join('\r\n')],{type:'text/csv'}));a.download='xend-activation-keys.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);say(K.length+' keys exported.',true)}catch(e){say(e.message,false)}render()}
+async function keySheet(){var w=window.open('','_blank');try{var K=await keyUnused();if(!K.length){if(w)w.close();say('No unused keys.',false);return render()}keyPrint(K,w)}catch(e){if(w)w.close();say(e.message,false);render()}}
+function keyPrint(K,w){w=w||window.open('','_blank');if(!w){say('Allow pop-ups to print the keys.',false);return render()}
+  var c=K.map(function(k){return '<div class="k"><div class="b">XEND</div><div class="t">Activation key</div><div class="c">'+esc(k)+'</div><div class="h">Tap your bracelet on your phone, then enter this key. One key activates one bracelet.</div></div>'}).join('');
+  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>XEND activation keys</title><style>body{font-family:system-ui,Arial,sans-serif;margin:10mm;color:#111}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}.k{border:1px dashed #999;border-radius:3mm;padding:4mm;text-align:center;break-inside:avoid}.b{font-weight:900;letter-spacing:2px}.t{font-size:9pt;color:#555;margin-top:1mm}.c{font-size:15pt;font-weight:800;letter-spacing:1px;margin:2mm 0;font-family:ui-monospace,Menlo,monospace}.h{font-size:7.5pt;color:#555}@media print{body{margin:6mm}}</style></head><body><div class="g">'+c+'</div><script>setTimeout(function(){print()},300)<\/script></body></html>');w.document.close()}
 function dlCsv(list,name){var rows=['code,link'].concat(list.map(function(x){return x.code+','+base()+'#b='+x.token}));
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\r\n')],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}
 async function blankCsv(){try{var L=await rpc('blank_list',{eid:null,only_unclaimed:true});if(!L||!L.length){say('No unclaimed bracelets in stock.',false);return render()}dlCsv(L,'unclaimed-bracelets.csv');say(L.length+' bracelets exported.',true)}catch(e){say(e.message,false)}render()}
@@ -3057,8 +3068,11 @@ function vWrite(){
     (sw.ok?'<p class="mut">Written. Label the bracelet with this serial if you like, then move it away from the phone.</p><div class="row"><button class="go" onclick="swNext()">'+(sw.i+1<sw.n?'Next bracelet':'Finish')+'</button><button class="bad" onclick="swStop()">Stop</button></div>':
     '<p class="mut">Press Write tag, then hold an empty bracelet to the back of the phone. It is checked first.</p><div class="row"><button class="go" onclick="swWrite()">Write tag</button><button class="bad" onclick="swStop()">Stop</button></div>')+'</div>'}
 function swStart(){var n=parseInt(($('sw_n')||{}).value,10);if(!(n>=1&&n<=1000)){say('Enter a number from 1 to 1000.',false);return render()}sw={n:n,i:0,serial:swSerial(),ok:false,list:[],blocked:null,ow:false,unlocked:false};render()}
-function swNext(){if(!sw)return;sw.i++;sw.ok=false;sw.serial=swSerial();render()}
-function swStop(){if(writeCtl)writeCtl.abort();sw=null;render()}
+function swNext(){if(!sw)return;sw.i++;sw.ok=false;sw.serial=swSerial();if(sw.i>=sw.n)swKeys();render()}
+function swStop(){if(writeCtl)writeCtl.abort();var s=sw;sw=null;if(s)swKeys(s);render()}
+/* every written bracelet gets one activation key, so stock and keys always match */
+async function swKeys(s){s=s||sw;if(!s||s.keysDone||!s.list.length)return;s.keysDone=true;
+  try{lastKeys=await rpc('key_create',{n:s.list.length});say(s.list.length+' bracelet'+(s.list.length===1?'':'s')+' written and '+lastKeys.length+' activation key'+(lastKeys.length===1?'':'s')+' made. Print the keys from Blank bracelets.',true);await loadAdm()}catch(e){s.keysDone=false;say('Bracelets written, but keys were not made: '+e.message,false);render()}}
 /* read what is already on the tag; null = empty (or unreadable), otherwise what it holds */
 function swPeek(sig){return new Promise(function(ok){var r=new NDEFReader(),sc=new AbortController(),done=false;
   function fin(v){if(done)return;done=true;try{sc.abort()}catch(e){}ok(v)}
