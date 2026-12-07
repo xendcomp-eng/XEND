@@ -1428,6 +1428,100 @@ html body .xlbar span{font-size:12px;color:#5B5B5B}
 html body .xlbar b{font-family:'Space Grotesk',sans-serif;font-size:1.2rem}
 html body .xlbar button{flex:1;min-height:48px}
 @media (min-width:900px){html body .xlbar{display:none}html body .xlfoot{margin-bottom:24px}}
+/* activation and first PIN */
+html body .xact{padding:22px}
+html body .xact-top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+html body .xact-top h2{margin:0;font-size:1.35rem}
+html body .xact-top p{margin:2px 0 0}
+html body .xact-ic,html body .xact-ok{width:46px;height:46px;flex:none;border-radius:50%;background:#111111;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px}
+html body .xact-ok{background:#1E6B3A}
+html body .xfl{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+html body .xact input{width:100%;min-height:50px;font-size:17px}
+html body .xkey{display:flex;gap:8px}
+html body .xkey input{flex:1;font-family:'Space Grotesk',monospace;letter-spacing:1.5px;text-transform:uppercase}
+html body .xkey button{flex:none;min-width:84px}
+html body .xhint{font-size:13px;margin:6px 0 0}
+html body .xakgo{width:100%;min-height:54px;margin-top:18px;font-size:1.05rem}
+html body .xaklink{width:100%;border:none !important;background:transparent !important;color:#5B5B5B;margin-top:6px}
+html body .xakuser{display:flex;flex-direction:column;gap:2px;background:#F2F0EC;border-radius:16px;padding:14px 16px;margin-bottom:16px}
+html body .xakuser b{font-family:'Space Grotesk',sans-serif;font-size:1.25rem}
+html body .xakuser span{font-size:13px}
+html body .xakh{margin:4px 0 4px;font-size:1.1rem}
+html body .card .xstep{display:block;background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important;min-height:0 !important;margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#8A8A8A}
+html body .xtap{background:#F2F0EC;border-radius:18px;padding:22px 18px;text-align:center}
+html body .xtap p{margin:12px 0 0;font-size:15px;line-height:1.45}
+html body .xtap-r{display:block;width:64px;height:64px;margin:0 auto;border-radius:50%;border:3px solid #111111;position:relative}
+html body .xtap-r::after{content:'';position:absolute;inset:14px;border-radius:50%;background:#111111}
+html body .xtap.on .xtap-r{animation:xpulse 1.4s ease-in-out infinite}
+@keyframes xpulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.12);opacity:.6}}
+html body .xor{display:flex;align-items:center;gap:10px;margin:18px 0 4px;color:#8A8A8A;font-size:13px}
+html body .xor::before,html body .xor::after{content:'';flex:1;height:1px;background:#E3E0DA}
+html body .xprog{display:flex;gap:8px;margin:0 0 18px}
+html body .xprog>div{flex:1;display:flex;flex-direction:column;gap:6px}
+html body .xprog i{display:block;height:5px;border-radius:5px;background:#E3E0DA}
+html body .xprog .done i{background:#111111}
+html body .xprog span{font-size:12px;font-weight:600;color:#8A8A8A}
+html body .xprog .cur span{color:#111111}
+html body .xhelp{width:100%;margin-top:10px;background:#F2F0EC !important;border:0 !important;color:#111 !important;font-weight:600}
+#xguide{position:fixed;inset:0;z-index:9999;background:rgba(17,17,17,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+#xguide .xg{position:relative;width:100%;max-width:440px;background:#FFFFFF;border-radius:26px;padding:26px 22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.25);text-align:center}
+@media(min-width:700px){#xguide{align-items:center}}
+#xguide .xg-x{position:absolute;top:12px;right:12px;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;border:0;background:#F2F0EC;color:#111;font-size:15px}
+#xguide .xg-pic{background:#F2F0EC;border-radius:18px;padding:10px;margin:8px 0 16px}
+#xguide h2{margin:0 0 8px;font-size:1.3rem}
+#xguide p{margin:0;color:#4A4A4A;font-size:16px;line-height:1.5;min-height:72px}
+#xguide .xg-dots{display:flex;justify-content:center;gap:7px;margin:16px 0}
+#xguide .xg-dots span{width:8px;height:8px;border-radius:50%;background:#E3E0DA}
+#xguide .xg-dots span.on{background:#111;width:22px;border-radius:8px}
+#xguide .xg-row{display:flex;gap:10px}
+#xguide .xg-row button{flex:1;min-height:52px}
+html body .xos{display:inline-flex;background:#E3E0DA;border-radius:999px;padding:4px;gap:4px;margin-bottom:16px}
+html body .xos button{min-height:38px;padding:0 20px;border-radius:999px;border:0 !important;background:transparent !important;color:#4A4A4A !important;font-weight:600;box-shadow:none}
+html body .xos button.on{background:#FFFFFF !important;color:#111111 !important;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+html body .xph{position:relative;width:200px;height:200px;margin:0 auto;background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important;border-radius:0 !important}
+html body .xph-body{position:absolute;left:50%;top:6px;width:96px;height:188px;margin-left:-48px;border:3px solid #111111;border-radius:22px;background:#FFFFFF}
+html body .xph-isl{position:absolute;top:8px;left:50%;width:30px;height:8px;margin-left:-15px;border-radius:8px;background:#111}
+html body .xph-cam{position:absolute;top:10px;left:10px;width:22px;height:22px;border-radius:7px;border:2px solid #111}
+html body .xglow{position:absolute;left:50%;width:0;height:0}
+html body .xph.ios .xglow{top:-2px}
+html body .xph.android .xglow{top:50%}
+html body .xglow i{position:absolute;left:-18px;top:-18px;width:36px;height:36px;border-radius:50%;background:rgba(46,160,90,.35);box-shadow:0 0 18px 6px rgba(46,160,90,.45);animation:xrad 2s ease-out infinite}
+html body .xglow i:nth-child(2){animation-delay:.66s}
+html body .xglow i:nth-child(3){animation-delay:1.33s}
+@keyframes xrad{0%{transform:scale(.4);opacity:1}100%{transform:scale(2.6);opacity:0}}
+html body .xbd{position:absolute;width:62px;height:24px;margin:-12px 0 0 -31px;border:3px solid #111;border-radius:50%;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center}
+html body .xbd b{width:18px;height:13px;border-radius:3px;background:#111}
+html body .xph.ios .xbd{animation:xswipe 3s ease-in-out infinite}
+html body .xph.android .xbd{animation:xhold 3s ease-in-out infinite}
+@keyframes xswipe{0%{left:8%;top:4px;opacity:0}15%{opacity:1}55%{left:50%;top:4px}75%{left:92%;top:4px;opacity:1}100%{left:92%;top:4px;opacity:0}}
+@keyframes xhold{0%{left:96%;top:85%;opacity:0}15%{opacity:1}50%,85%{left:50%;top:50%;opacity:1}100%{left:50%;top:50%;opacity:0}}
+html body .xph-t{margin:6px 0 0 !important;font-size:13px !important;font-weight:700;color:#1E6B3A}
+@media (prefers-reduced-motion:reduce){html body .xbd,html body .xglow i{animation:none}html body .xph.ios .xbd{left:50%;top:4px}html body .xph.android .xbd{left:50%;top:50%}}
+#xguide .xg-demo{padding:12px 0 4px}#xguide .xg-demo .xph-t{min-height:0}
+html body .xwhere-b{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;gap:10px}
+html body .xmini{width:14px;height:14px;border-radius:50%;background:#3BD47A;box-shadow:0 0 0 0 rgba(59,212,122,.7);animation:xmini 1.6s infinite}
+@keyframes xmini{0%{box-shadow:0 0 0 0 rgba(59,212,122,.7)}100%{box-shadow:0 0 0 12px rgba(59,212,122,0)}}
+#xwhere{position:fixed;inset:0;z-index:10000;background:#050505;color:#FFFFFF;overflow:hidden}
+#xwhere .xw-glow{position:absolute;left:50%;width:0;height:0}
+#xwhere.android .xw-glow{top:42%}
+#xwhere.ios .xw-glow{top:0}
+#xwhere .xw-glow i{position:absolute;left:-90px;top:-90px;width:180px;height:180px;border-radius:50%;border:3px solid rgba(59,212,122,.9);animation:xwr 2.4s ease-out infinite}
+#xwhere .xw-glow i:nth-child(2){animation-delay:.8s}
+#xwhere .xw-glow i:nth-child(3){animation-delay:1.6s}
+#xwhere .xw-glow b{position:absolute;left:-70px;top:-70px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(59,212,122,.95) 0%,rgba(59,212,122,.45) 40%,rgba(59,212,122,0) 70%);animation:xwb 1.2s ease-in-out infinite alternate}
+#xwhere.ios .xw-glow b{left:-160px;top:-110px;width:320px;height:220px}
+#xwhere.ios .xw-glow i{left:-140px;top:-140px;width:280px;height:280px}
+@keyframes xwr{0%{transform:scale(.3);opacity:1}100%{transform:scale(2.2);opacity:0}}
+@keyframes xwb{from{opacity:.65;transform:scale(.92)}to{opacity:1;transform:scale(1.08)}}
+#xwhere .xw-panel{position:absolute;left:0;right:0;bottom:0;padding:22px 22px calc(22px + env(safe-area-inset-bottom));text-align:center}
+#xwhere h2{color:#FFFFFF;margin:0 0 8px;font-size:1.35rem}
+#xwhere p{color:#CFCFCF;margin:0 0 14px;font-size:15.5px;line-height:1.5}
+#xwhere .xw-live{color:#3BD47A;font-weight:700;font-size:14px}
+#xwhere .xos{background:#1E1E1E}
+#xwhere .xos button{color:#BDBDBD !important}
+#xwhere .xos button.on{background:#FFFFFF !important;color:#111111 !important}
+#xwhere .xw-done{display:block;width:100%;min-height:52px;margin-top:4px;border-radius:999px;border:1px solid #3A3A3A !important;background:transparent !important;color:#FFFFFF !important;font-weight:600}
+@media (prefers-reduced-motion:reduce){#xwhere .xw-glow i{animation:none;opacity:.5}#xwhere .xw-glow b{animation:none}}
 </style>
 </head>
 <body>
@@ -2384,8 +2478,8 @@ async function keyCsv(){try{var K=await keyUnused();if(!K.length){say('No unused
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([['activation_key'].concat(K).join('\r\n')],{type:'text/csv'}));a.download='xend-activation-keys.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);say(K.length+' keys exported.',true)}catch(e){say(e.message,false)}render()}
 async function keySheet(){var w=window.open('','_blank');try{var K=await keyUnused();if(!K.length){if(w)w.close();say('No unused keys.',false);return render()}keyPrint(K,w)}catch(e){if(w)w.close();say(e.message,false);render()}}
 function keyPrint(K,w){w=w||window.open('','_blank');if(!w){say('Allow pop-ups to print the keys.',false);return render()}
-  var c=K.map(function(k){return '<div class="k"><div class="b">XEND</div><div class="t">Activation key</div><div class="c">'+esc(k)+'</div><div class="h">Tap your bracelet on your phone, then enter this key. One key activates one bracelet.</div></div>'}).join('');
-  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>XEND activation keys</title><style>body{font-family:system-ui,Arial,sans-serif;margin:10mm;color:#111}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}.k{border:1px dashed #999;border-radius:3mm;padding:4mm;text-align:center;break-inside:avoid}.b{font-weight:900;letter-spacing:2px}.t{font-size:9pt;color:#555;margin-top:1mm}.c{font-size:15pt;font-weight:800;letter-spacing:1px;margin:2mm 0;font-family:ui-monospace,Menlo,monospace}.h{font-size:7.5pt;color:#555}@media print{body{margin:6mm}}</style></head><body><div class="g">'+c+'</div><script>setTimeout(function(){print()},300)<\/script></body></html>');w.document.close()}
+  var c=K.map(function(k){return '<div class="k"><div class="b">XEND</div><div class="t">Activation key</div><div class="c">'+esc(k)+'</div><div class="q">'+(window.xQrSvg?xQrSvg(k):'')+'</div><div class="h">Tap your bracelet on your phone, enter or scan this key, then your name. Starting PIN: 0000.</div></div>'}).join('');
+  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>XEND activation keys</title><style>body{font-family:system-ui,Arial,sans-serif;margin:10mm;color:#111}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}.k{border:1px dashed #999;border-radius:3mm;padding:4mm;text-align:center;break-inside:avoid}.b{font-weight:900;letter-spacing:2px}.t{font-size:9pt;color:#555;margin-top:1mm}.c{font-size:15pt;font-weight:800;letter-spacing:1px;margin:2mm 0;font-family:ui-monospace,Menlo,monospace}.h{font-size:7.5pt;color:#555}.q svg{width:22mm;height:22mm;margin:1mm auto;display:block}@media print{body{margin:6mm}}</style></head><body><div class="g">'+c+'</div><script>setTimeout(function(){print()},300)<\/script></body></html>');w.document.close()}
 function dlCsv(list,name){var rows=['code,link'].concat(list.map(function(x){return x.code+','+base()+'#b='+x.token}));
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\r\n')],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}
 async function blankCsv(){try{var L=await rpc('blank_list',{eid:null,only_unclaimed:true});if(!L||!L.length){say('No unclaimed bracelets in stock.',false);return render()}dlCsv(L,'unclaimed-bracelets.csv');say(L.length+' bracelets exported.',true)}catch(e){say(e.message,false)}render()}
@@ -4940,6 +5034,208 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
     h+='<footer class="xlfoot"><div><b>Wear your signal.</b><span id="xfoot" onclick="xFoot()">© 2026 Xend Technologies · Ghana</span></div><div class="xlfb"><button type="button" onclick="xBtn(\'l_act\')">Activate a bracelet</button>'+(p&&xStat(p)!=='sold_out'?'<button type="button" class="go" onclick="ordOpen(\''+esc(p.id)+'\')">Pre-order now</button>':'')+'</div></footer>';
     if(p&&xStat(p)!=='sold_out')h+='<div class="xlbar"><div><span>'+esc(p.tier_name?'XEND '+p.tier_name:p.title)+'</span><b>'+money(priceOf(p))+'</b></div><button type="button" class="go" onclick="ordOpen(\''+esc(p.id)+'\')">Pre-order now</button></div>';
     return h};
+})();
+
+/* ===== One activation process (Dec 2026): bracelet + key + name -> card on PIN 0000 -> must pick own PIN ===== */
+(function(){
+  var akKey='',akName='',akBusy=false,akUser=null;
+  function fmtKey(v){v=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.indexOf('XK')===0){var r=v.slice(2,10);return 'XK'+(r?'-'+r.slice(0,4):'')+(r.length>4?'-'+r.slice(4,8):'')}return v}
+  window.akFmt=function(el){var f=fmtKey(el.value);if(f!==el.value)el.value=f;akKey=f};
+  window.akScan=function(){akName=(($('ak_n')||{}).value||akName);q5Scan('Scan the QR on your key card',function(t){var m=String(t||'').toUpperCase().match(/XK-?[A-Z0-9]{4}-?[A-Z0-9]{4}/);if(!m){toast('That QR is not an XEND key. Type the key instead.',false);return}akKey=fmtKey(m[0]);q5Tone(true);render();setTimeout(function(){var n=$('ak_n');if(n&&!n.value)n.focus()},50)})};
+  window.akCancel=function(){claimTok=null;claimSerial=null;clmFor=null;akKey='';akName='';render()};
+  window.akGo=async function(){if(akBusy)return;akKey=fmtKey((($('ak_k')||{}).value||'').trim());akName=((($('ak_n')||{}).value)||'').trim();
+    if(!akKey){toast('Enter the activation key from the card in your box.',false);return}
+    if(akName.length<2){toast('Enter your name.',false);return}
+    akBusy=true;render();
+    try{var r=await rpc('key_activate',{p_k:claimTok||null,p_s:claimSerial||null,p_key:akKey,p_name:akName});
+      if(!r||!r.ok){akBusy=false;toast((r&&r.text)||'Could not activate. Try again.',false);render();return}
+      key=r.token;wpin='0000';akUser=r.username||null;
+      wallet=await rpc('wallet',{k:key,pin_:wpin});wmode='open';sv('fb-guest',{k:key,pin:wpin});
+      claimTok=null;claimSerial=null;clmFor=null;akKey='';akName='';akBusy=false;try{gSec=''}catch(e){}
+      q5Tone(true);render();try{window.scrollTo(0,0)}catch(e){}}
+    catch(e){akBusy=false;toast(e.message,false);render()}};
+  vClaim=function(){
+    var ref=claimTok||claimSerial;if(clmFor!==ref){clmFor=ref;akKey='';akName='';akBusy=false}
+    return '<div class="card xact"><div class="xact-top"><span class="xact-ic" aria-hidden="true">X</span><div><h2>Activate your bracelet</h2><p class="mut">Bracelet '+esc(claimCode||'')+'</p></div></div>'+
+      '<label class="xfl" for="ak_k">Activation key</label><div class="xkey"><input id="ak_k" value="'+esc(akKey)+'" placeholder="XK-XXXX-XXXX" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" oninput="akFmt(this)" onkeydown="if(event.key===\'Enter\'){var n=$(\'ak_n\');if(n)n.focus()}"><button type="button" onclick="akScan()">Scan</button></div>'+
+      '<p class="mut xhint">It’s on the card inside your box. Tap Scan to read its QR code.</p>'+
+      '<label class="xfl" for="ak_n">Your name</label><input id="ak_n" value="'+esc(akName)+'" placeholder="Shown on your card" autocomplete="name" maxlength="60" onkeydown="if(event.key===\'Enter\')akGo()">'+
+      '<button type="button" class="go xakgo" onclick="akGo()"'+(akBusy?' disabled':'')+'>'+(akBusy?'Activating…':'Activate')+'</button>'+
+      '<button type="button" class="xaklink" onclick="akCancel()">Cancel</button></div>'};
+
+  /* first open after activation (or any login on 0000): pick your own PIN before anything else */
+  window.akPin=async function(){var a=(($('ak_p1')||{}).value||'').trim(),b=(($('ak_p2')||{}).value||'').trim();
+    if(!/^[0-9]{4,6}$/.test(a)){toast('Your PIN must be 4 to 6 digits.',false);return}
+    if(a!==b){toast('The two PINs do not match.',false);return}
+    try{var r=await rpc('change_pin',{k:key,pin_:wpin,new_:a});if(!r.ok){toast(r.text,false);return}
+      wpin=a;sv('fb-guest',{k:key,pin:a});wallet=await rpc('wallet',{k:key,pin_:a});q5Tone(true);toast('PIN saved. Your account is ready.',true);render()}
+    catch(e){toast(e.message,false)}};
+  var walA=vWallet;
+  vWallet=function(){
+    if(wallet&&wallet.pin_temp&&!mwMode){var first=String(wallet.name||'').split(' ')[0];
+      return '<div class="card xact"><div class="xact-top"><span class="xact-ok" aria-hidden="true">✓</span><div><h2>'+(akUser?'Your bracelet is active':'Welcome back')+(first?', '+esc(first):'')+'</h2><p class="mut">'+(akUser?'Your card is ready to share.':'You are still on the starting PIN.')+'</p></div></div>'+
+        (akUser?'<div class="xakuser"><span class="mut">Your username</span><b>'+esc(akUser)+'</b><span class="mut">Use it with your PIN to log in without the bracelet.</span></div>':'')+
+        '<h3 class="xakh">Choose your own PIN</h3><p class="mut" style="margin:0 0 10px">Your starting PIN is 0000. Pick a new 4 to 6 digit PIN that only you know.</p>'+
+        '<label class="xfl" for="ak_p1">New PIN</label><input id="ak_p1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="4 to 6 digits">'+
+        '<label class="xfl" for="ak_p2">Repeat new PIN</label><input id="ak_p2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Same PIN again" onkeydown="if(event.key===\'Enter\')akPin()">'+
+        '<button type="button" class="go xakgo" onclick="akPin()">Save PIN</button><button type="button" class="xaklink" onclick="guestOut()">Log out</button></div>'}
+    return walA.apply(this,arguments)};
+
+  /* online payment: the key comes in the box */
+  var bid0=bidBox;
+  bidBox=function(d){if(d&&d.buyer_id)return bid0.apply(this,arguments);
+    return '<div class="card" style="margin-top:10px"><b>Your activation key is inside the package.</b><p class="mut" style="margin:6px 0 0">When your bracelet arrives, tap it on your phone and enter the key from the card in the box.</p></div>'};
+
+  /* admin: old buyer codes and no-code cards are retired */
+  vBuyers=function(){return ''};
+  var cards0=vCards;
+  vCards=function(){var h=cards0.apply(this,arguments);
+    h=h.replace(/<div class="card"><h2>New card<\/h2>[\s\S]*?Create &amp; write tag<\/button><\/div><\/div>/,'');
+    return h.replace('<div class="card"><h2>Blank bracelets</h2>',vBulk()+'<div class="card"><h2>Blank bracelets</h2>')};
+
+  /* key cards carry a QR so buyers can scan instead of typing */
+  window.xQrSvg=function(t){try{if(!window.qrcode)return '';var q=qrcode(0,'M');q.addData(String(t));q.make();return q.createSvgTag(3,0)}catch(e){return ''}};
+
+  /* ---- bulk activation for an event: tap bracelets one after another ---- */
+  var bk=null,bkCtl=null;
+  window.vBulk=function(){
+    if(!bk)return '<div class="card"><h2>Activate for an event</h2><p class="mut">For tour and festival clients. Pick the event, paste the guest names (one per line), then tap each bracelet in turn. Each one uses a key from the pool and starts on PIN 0000.</p>'+
+      '<select id="bk_e" style="width:100%;margin-bottom:10px">'+evOpts('')+'</select><textarea id="bk_n" rows="5" style="width:100%" placeholder="One guest name per line"></textarea>'+
+      '<div class="row" style="margin-top:10px"><button class="go" onclick="bkStart()">Start</button></div></div>';
+    if(bk.i>=bk.names.length){var ok=bk.out.filter(function(x){return x.ok}).length;
+      return '<div class="card"><h2>Event activation done</h2><p class="mut">'+ok+' of '+bk.out.length+' bracelets activated.</p><div style="overflow-x:auto"><table>'+bk.out.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td>'+(x.ok?esc(x.username):'<span class="mut">'+esc(x.text)+'</span>')+'</td><td>'+(x.ok?'PIN 0000':'')+'</td></tr>'}).join('')+'</table></div>'+
+        '<div class="row" style="margin-top:10px"><button class="go" onclick="bkPrint()">Print guest sheet</button><button onclick="bkStop()">Close</button></div></div>'}
+    var nm=bk.names[bk.i];
+    return '<div class="card"><div class="row sp"><h2 style="margin:0">Activating '+(bk.i+1)+' of '+bk.names.length+'</h2><button onclick="bkStop()">Stop</button></div>'+
+      '<div class="bal" style="font-size:1.5rem;margin:10px 0 4px">'+esc(nm)+'</div><p class="mut">'+(HAS?'Hold this guest’s bracelet to the back of the phone.':'This browser cannot read bracelets. Type the code printed on the bracelet.')+'</p>'+
+      '<div class="row"><input id="bk_c" placeholder="Or type the bracelet code" autocapitalize="characters" style="flex:1;min-width:180px"><button onclick="bkCode()">Use code</button><button onclick="bkSkip()">Skip</button></div>'+
+      (bk.busy?'<p class="mut">Working…</p>':'')+'</div>'};
+  window.bkStart=function(){var L=((($('bk_n')||{}).value)||'').split(/\r?\n/).map(function(s){return s.trim()}).filter(function(s){return s.length>=2});
+    if(!L.length){toast('Paste at least one guest name.',false);return}
+    bk={eid:($('bk_e')||{}).value||null,names:L,i:0,out:[],busy:false};render();bkListen()};
+  window.bkStop=function(){if(bkCtl){try{bkCtl.abort()}catch(e){}bkCtl=null}bk=null;render()};
+  window.bkSkip=function(){if(!bk)return;bk.out.push({name:bk.names[bk.i],ok:false,text:'Skipped'});bk.i++;render();if(bk.i<bk.names.length)bkListen();else if(bkCtl){try{bkCtl.abort()}catch(e){}bkCtl=null}};
+  async function bkUse(a){if(!bk||bk.busy)return;bk.busy=true;render();var nm=bk.names[bk.i];
+    try{var r=await rpc('bulk_claim',{p_k:a.k||null,p_s:a.s||null,p_name:nm,p_eid:bk.eid||null});
+      if(r&&r.ok){bk.out.push({name:nm,ok:true,username:r.username});bk.i++;q5Tone(true)}else{q5Tone(false);toast((r&&r.text)||'Could not activate that bracelet.',false)}}
+    catch(e){toast(e.message,false)}
+    if(bk){bk.busy=false;render();if(bk.i<bk.names.length)bkListen();else if(bkCtl){try{bkCtl.abort()}catch(e){}bkCtl=null}}}
+  window.bkCode=async function(){var c=((($('bk_c')||{}).value)||'').trim();if(!c)return;
+    try{var b=await rpc('blank_by_code',{c:c});if(b&&b.token){bkUse({k:b.token});return}}catch(e){}
+    bkUse({s:c})};
+  async function bkListen(){if(!HAS||!bk)return;if(bkCtl)return;try{if(scanCtl){scanCtl.abort();scanCtl=null;nfcOn=false}}catch(e){}
+    var ctl=bkCtl=new AbortController();
+    try{var r=new NDEFReader();await r.scan({signal:ctl.signal});
+      r.onreading=function(e){var t='';(e.message.records||[]).forEach(function(x){if(x.recordType==='url'||x.recordType==='text'){try{t+=new TextDecoder(x.encoding||'utf-8').decode(x.data)+' '}catch(z){}}});
+        var k=tokenFrom(t),s=k?null:serialFrom(t);if(!k&&!s){toast('That tag is not an XEND bracelet.',false);return}bkUse(k?{k:k}:{s:s})}}
+    catch(e){if(bkCtl===ctl)bkCtl=null}}
+  window.bkPrint=function(){if(!bk)return;var w=window.open('','_blank');if(!w){toast('Allow pop-ups to print the sheet.',false);return}
+    var rows=bk.out.filter(function(x){return x.ok}).map(function(x){return '<tr><td>'+esc(x.name)+'</td><td><b>'+esc(x.username)+'</b></td><td>0000</td></tr>'}).join('');
+    w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>XEND guests</title><style>body{font-family:system-ui,Arial,sans-serif;margin:12mm;color:#111}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}h1{font-size:18pt}</style></head><body><h1>XEND guest logins</h1><p>Every guest starts on PIN 0000 and must choose their own PIN the first time they log in.</p><table><tr><th>Guest</th><th>Username</th><th>Starting PIN</th></tr>'+rows+'</table><script>setTimeout(function(){print()},300)<\/script></body></html>');w.document.close()};
+})();
+
+/* ===== Activate from the website: step 1 identifies the bracelet (tap, or the code on the band); only then step 2 asks for the key ===== */
+(function(){
+  var aNfc=null,aOn=false;
+  function aStop(){if(aNfc){try{aNfc.abort()}catch(e){}}aNfc=null;aOn=false}
+  var IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  window.akRead=async function(){if(!HAS)return;if(aOn)return;try{if(scanCtl){scanCtl.abort();scanCtl=null;nfcOn=false}}catch(e){}
+    var ctl=aNfc=new AbortController();aOn=true;render();
+    try{var r=new NDEFReader();await r.scan({signal:ctl.signal});
+      r.onreading=function(e){var t='';(e.message.records||[]).forEach(function(x){if(x.recordType==='url'||x.recordType==='text'){try{t+=new TextDecoder(x.encoding||'utf-8').decode(x.data)+' '}catch(z){}}});
+        var k=tokenFrom(t),s=k?null:serialFrom(t);if(!k&&!s){toast('That is not an XEND bracelet.',false);return}
+        aStop();q5Tone(true);if(k)onKey(k);else onSerial(s)};
+      r.onreadingerror=function(){toast('Could not read the bracelet. Hold it still and try again.',false)}}
+    catch(e){aStop();toast('Could not start the reader. Type the code on the band instead.',false);render()}};
+  window.akBack=function(){aStop();actStep=null;render()};
+  vActCode=function(){
+    var tapTxt=HAS?(aOn?'Ready. Hold your bracelet flat against the back of your phone.':'Tap the button, then hold your bracelet against the back of your phone.')
+      :(IOS?'Hold your bracelet near the top of your iPhone. A notification pops up. Tap it and you will come straight back here.':'Hold your bracelet against the back of your phone. If nothing happens, type the code printed on the band below.');
+    return '<div class="card xact"><span class="xstep">Step 1 of 2</span><div class="xact-top"><span class="xact-ic" aria-hidden="true">X</span><div><h2>Which bracelet?</h2><p class="mut">Your key works with any XEND bracelet, so we first need to know which one you are switching on.</p></div></div>'+
+      '<div class="xtap'+(aOn?' on':'')+'"><span class="xtap-r" aria-hidden="true"></span><p>'+tapTxt+'</p>'+(HAS&&!aOn?'<button type="button" class="go xakgo" style="margin-top:12px" onclick="akRead()">Read my bracelet</button>':'')+'</div>'+
+      '<div class="xor"><span>or</span></div>'+
+      '<label class="xfl" for="acode">Code printed on the band</label><input id="acode" placeholder="e.g. K7M4Q-92XWD" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key===\'Enter\')lookupCode()">'+
+      '<button type="button" class="go xakgo" onclick="lookupCode()">Continue</button><button type="button" class="xaklink" onclick="akBack()">Back</button></div>'};
+  var lk0=lookupCode;lookupCode=async function(){aStop();return lk0.apply(this,arguments)};
+  var cl0=vClaim;vClaim=function(){aStop();return cl0.apply(this,arguments).replace('<div class="card xact">','<div class="card xact"><span class="xstep">Step 2 of 2</span>')};
+})();
+
+/* ===== Foolproof activation walkthrough + 3-step progress bar (Bracelet, Key, PIN) ===== */
+(function(){
+  var S='stroke="#111" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  var band='<ellipse cx="0" cy="0" rx="34" ry="12" '+S+'/><rect x="-10" y="-8" width="20" height="16" rx="4" fill="#111"/>';
+  var phone='<rect x="-26" y="-48" width="52" height="96" rx="10" '+S+'/><line x1="-8" y1="-40" x2="8" y2="-40" '+S+'/>';
+  var card='<rect x="-34" y="-22" width="68" height="44" rx="6" '+S+'/><rect x="-26" y="-14" width="22" height="22" fill="#111"/><line x1="2" y1="-8" x2="26" y2="-8" '+S+'/><line x1="2" y1="4" x2="20" y2="4" '+S+'/>';
+  function svg(b){return '<svg viewBox="0 0 240 130" width="100%" height="130" aria-hidden="true">'+b+'</svg>'}
+  var IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var G=[
+    {t:'Get these 3 things ready',d:'Your XEND bracelet, the small key card from the box, and your phone. Nothing to download.',p:svg('<g transform="translate(48,66)">'+band+'</g><g transform="translate(120,66)">'+card+'</g><g transform="translate(196,66)">'+phone+'</g>')},
+    function(){return {t:'1. Tap the bracelet on your phone',d:window.xPhoneTxt?xPhoneTxt():'',p:window.xPhoneDemo?'<div class="xg-demo">'+xPhoneDemo()+'</div>':''}},
+    {t:'2. Scan or type your key',d:'Tap Scan and point the camera at the QR code on the key card. Or type the key: it starts with XK.',p:svg('<g transform="translate(78,66)">'+card+'</g><g transform="translate(170,66)">'+phone+'</g><path d="M110 66 h28 m-8 -7 l8 7 l-8 7" '+S+'/>')},
+    {t:'3. Your name, then Activate',d:'Type your name the way you want people to see it. Tap Activate. Your card is ready to share.',p:svg('<g transform="translate(120,66)">'+phone+'</g><circle cx="120" cy="56" r="12" '+S+'/><line x1="104" y1="80" x2="136" y2="80" '+S+'/>')},
+    {t:'4. Choose your own PIN',d:'You start on PIN 0000. The app asks you to pick a new 4 to 6 digit PIN straight away. Keep it secret.',p:svg('<g transform="translate(120,66)">'+phone+'</g><circle cx="104" cy="60" r="4" fill="#111"/><circle cx="115" cy="60" r="4" fill="#111"/><circle cx="126" cy="60" r="4" fill="#111"/><circle cx="137" cy="60" r="4" fill="#111"/>')}
+  ];
+  var gi=0;
+  function gDraw(){var o=document.getElementById('xguide');if(!o)return;var g=(typeof G[gi]==='function')?G[gi]():G[gi],last=gi===G.length-1;
+    o.innerHTML='<div class="xg" role="dialog" aria-modal="true" aria-label="How to activate"><button type="button" class="xg-x" onclick="akGuideClose()" aria-label="Close">✕</button>'+
+      '<div class="xg-pic">'+g.p+'</div><h2>'+g.t+'</h2><p>'+g.d+'</p>'+
+      '<div class="xg-dots">'+G.map(function(_,i){return '<span'+(i===gi?' class="on"':'')+'></span>'}).join('')+'</div>'+
+      '<div class="xg-row">'+(gi?'<button type="button" onclick="akGuideGo(-1)">Back</button>':'<button type="button" onclick="akGuideClose()">Skip</button>')+
+      '<button type="button" class="go" onclick="'+(last?'akGuideClose()':'akGuideGo(1)')+'">'+(last?'Got it, start':'Next')+'</button></div></div>'}
+  window.akGuide=function(){gi=0;var o=document.getElementById('xguide');if(!o){o=document.createElement('div');o.id='xguide';o.onclick=function(e){if(e.target===o)akGuideClose()};document.body.appendChild(o)}gDraw()};
+  window.akGuideRedraw=function(){gDraw()};window.akGuideGo=function(n){gi=Math.max(0,Math.min(G.length-1,gi+n));gDraw()};
+  window.akGuideClose=function(){var o=document.getElementById('xguide');if(o)o.remove();try{localStorage.setItem('xact-guide','1')}catch(e){}};
+  /* first time someone taps Activate on the website, show the guide automatically */
+  var ao=actOpen;actOpen=function(){ao.apply(this,arguments);var seen=false;try{seen=localStorage.getItem('xact-guide')==='1'}catch(e){}if(!seen)setTimeout(akGuide,60)};
+  /* progress bar on all three screens */
+  function bar(n){var L=['Bracelet','Key','PIN'];return '<div class="xprog">'+L.map(function(l,i){return '<div class="'+(i<n?'done':'')+(i===n-1?' cur':'')+'"><i></i><span>'+l+'</span></div>'}).join('')+'</div>'}
+  var help='<button type="button" class="xhelp" onclick="akGuide()">Show me how</button>';
+  var c1=vActCode;vActCode=function(){return c1.apply(this,arguments).replace('<span class="xstep">Step 1 of 2</span>',bar(1)).replace('<button type="button" class="xaklink" onclick="akBack()">Back</button>',help+'<button type="button" class="xaklink" onclick="akBack()">Back</button>')};
+  var c2=vClaim;vClaim=function(){return c2.apply(this,arguments).replace('<span class="xstep">Step 2 of 2</span>',bar(2)).replace('<button type="button" class="xaklink" onclick="akCancel()">',help+'<button type="button" class="xaklink" onclick="akCancel()">')};
+  var w3=vWallet;vWallet=function(){var h=w3.apply(this,arguments);if(wallet&&wallet.pin_temp&&!mwMode)h=h.replace('<div class="card xact">','<div class="card xact">'+bar(3));return h};
+})();
+
+/* ===== Phone picker + NFC glow: iPhone reader is at the top edge, most Androids in the middle of the back ===== */
+(function(){
+  var IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var os=null;try{os=localStorage.getItem('xact-os')}catch(e){}
+  if(os!=='ios'&&os!=='android')os=IOS?'ios':(/Android/i.test(navigator.userAgent)?'android':'ios');
+  window.akSetOS=function(o){os=o;try{localStorage.setItem('xact-os',o)}catch(e){}if(document.getElementById('xguide')&&window.akGuideRedraw)akGuideRedraw();render()};
+  window.xPhoneTxt=function(){return os==='ios'
+    ?'Slowly slide the bracelet over the <b>top edge</b> of your iPhone, where it glows. A message pops up at the top of the screen. Tap it.'
+    :'Place the bracelet flat on the <b>back</b> of your phone, over the glow in the middle. Hold still for 2 seconds. NFC must be on (Settings › Connections › NFC).'};
+  window.xPhoneDemo=function(){
+    return '<div class="xos" role="group" aria-label="Your phone"><button type="button" class="'+(os==='ios'?'on':'')+'" onclick="akSetOS(\'ios\')" aria-pressed="'+(os==='ios')+'">iPhone</button><button type="button" class="'+(os==='android'?'on':'')+'" onclick="akSetOS(\'android\')" aria-pressed="'+(os==='android')+'">Android</button></div>'+
+      '<div class="xph '+os+'" aria-hidden="true"><div class="xph-body">'+(os==='ios'?'<span class="xph-isl"></span>':'<span class="xph-cam"></span>')+'<span class="xglow"><i></i><i></i><i></i></span></div><span class="xbd"><b></b></span></div>'+
+      '<p class="xph-t">'+(os==='ios'?'iPhone: top edge':'Android: middle of the back')+'</p>'};
+  /* step 1 screen: swap the plain circle for the picker + glow */
+  var c=vActCode;vActCode=function(){return c.apply(this,arguments).replace(/<span class="xtap-r"[^>]*><\/span><p>[\s\S]*?<\/p>/,xPhoneDemo()+'<p>'+xPhoneTxt()+'</p>')};
+})();
+
+/* ===== Full-screen live glow: the user's own screen shows where to hold the bracelet (no drawn phone) ===== */
+(function(){
+  function curOS(){var o=null;try{o=localStorage.getItem('xact-os')}catch(e){}if(o==='ios'||o==='android')return o;
+    var I=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);return I?'ios':(/Android/i.test(navigator.userAgent)?'android':'ios')}
+  function sw(os){return '<div class="xos" role="group" aria-label="Your phone"><button type="button" class="'+(os==='ios'?'on':'')+'" onclick="akSetOS(\'ios\')" aria-pressed="'+(os==='ios')+'">iPhone</button><button type="button" class="'+(os==='android'?'on':'')+'" onclick="akSetOS(\'android\')" aria-pressed="'+(os==='android')+'">Android</button></div>'}
+  /* in the card: phone switch + one big button that turns the whole screen into the guide */
+  window.xPhoneDemo=function(){var os=curOS();return sw(os)+'<button type="button" class="go xwhere-b" onclick="akWhere()"><span class="xmini" aria-hidden="true"></span>Show me where on my phone</button>'};
+  function draw(){var o=document.getElementById('xwhere');if(!o)return;var os=curOS();
+    o.className=os;
+    o.innerHTML='<div class="xw-glow" aria-hidden="true"><i></i><i></i><i></i><b></b></div>'+
+      '<div class="xw-panel"><h2>'+(os==='ios'?'Slide your bracelet over the top edge':'Hold your bracelet behind this glow')+'</h2>'+
+      '<p>'+(os==='ios'?'The reader is at the very top of your iPhone, where the screen glows. Slide the bracelet slowly across it. A message pops up at the top: tap it.'
+        :'The reader is on the back of your phone, right behind the glow. Hold the bracelet flat there for 2 seconds. NFC must be turned on in your phone settings.')+'</p>'+
+      (os==='android'&&HAS?'<p class="xw-live">● Ready and listening for your bracelet</p>':'')+
+      sw(os)+'<button type="button" class="xw-done" onclick="xWhereClose()">Close</button></div>'}
+  window.akWhere=function(){var o=document.getElementById('xwhere');if(!o){o=document.createElement('div');o.id='xwhere';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Where to hold your bracelet');document.body.appendChild(o)}
+    var g=document.getElementById('xguide');if(g)g.style.display='none';
+    draw();if(curOS()==='android'&&HAS&&window.akRead&&actStep==='code')akRead()};
+  window.xWhereClose=function(){var o=document.getElementById('xwhere');if(o)o.remove();var g=document.getElementById('xguide');if(g)g.style.display=''};
+  var s0=akSetOS;akSetOS=function(o){s0.apply(this,arguments);draw()};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')xWhereClose()});
+  /* a successful read closes the full-screen guide and moves on */
+  var k0=onKey;onKey=function(){xWhereClose();return k0.apply(this,arguments)};
+  var n0=onSerial;onSerial=function(){xWhereClose();return n0.apply(this,arguments)};
 })();
 </script>
 </body>
