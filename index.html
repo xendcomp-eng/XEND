@@ -5113,8 +5113,11 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
   window.akPin=async function(){var a=(($('ak_p1')||{}).value||'').trim(),b=(($('ak_p2')||{}).value||'').trim();
     if(!/^[0-9]{4,6}$/.test(a)){toast('Your PIN must be 4 to 6 digits.',false);return}
     if(a!==b){toast('The two PINs do not match.',false);return}
+    var em=(($('ak_em')||{}).value||'').trim();
+    if(em&&!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em)){toast('That email does not look right. Fix it or leave it empty.',false);return}
     try{var r=await rpc('change_pin',{k:key,pin_:wpin,new_:a});if(!r.ok){toast(r.text,false);return}
-      wpin=a;sv('fb-guest',{k:key,pin:a});wallet=await rpc('wallet',{k:key,pin_:a});q5Tone(true);toast('PIN saved. Your account is ready.',true);render()}
+      wpin=a;sv('fb-guest',{k:key,pin:a});
+      if(em){try{var re=await rpc('recovery_email',{k:key,pin_:a,p_email:em});if(re&&!re.ok)toast(re.text,false)}catch(x){}}wallet=await rpc('wallet',{k:key,pin_:a});q5Tone(true);toast('PIN saved. Your account is ready.',true);render()}
     catch(e){toast(e.message,false)}};
   var walA=vWallet;
   vWallet=function(){
@@ -5124,6 +5127,8 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
         '<h3 class="xakh">Choose your own PIN</h3><p class="mut" style="margin:0 0 10px">Your starting PIN is 0000. Pick a new 4 to 6 digit PIN that only you know.</p>'+
         '<label class="xfl" for="ak_p1">New PIN</label><input id="ak_p1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="4 to 6 digits">'+
         '<label class="xfl" for="ak_p2">Repeat new PIN</label><input id="ak_p2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Same PIN again" onkeydown="if(event.key===\'Enter\')akPin()">'+
+        '<label class="xfl" for="ak_em">Recovery email <span class="mut" style="font-weight:400">(optional)</span></label><input id="ak_em" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="you@example.com" onkeydown="if(event.key===\'Enter\')akPin()">'+
+        '<p class="mut xhint">If you forget your PIN, we email you a code to reset it. Private, never shown on your card.</p>'+
         '<button type="button" class="go xakgo" onclick="akPin()">Save PIN</button><button type="button" class="xaklink" onclick="guestOut()">Log out</button></div>'}
     return walA.apply(this,arguments)};
 
