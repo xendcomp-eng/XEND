@@ -5391,6 +5391,10 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
     var i=h.indexOf('<div class="card"><h2>Display</h2>');return i>=0?h.slice(0,i)+box+h.slice(i):h+box};
   var go=guestOut;guestOut=function(){rec.v=undefined;fp=null;return go.apply(this,arguments)};
 })();
+
+/* public wording: no points or wallet on the login form */
+(function(){var v=vLogin;vLogin=function(){var h=v.apply(this,arguments);if(lmode!=='guest')return h;
+  return h.replace('<h2>Guest login</h2>','<h2>Log in</h2>').replace(/See your points without your bracelet\.[^<]*/,'Open your account with your username and PIN.').replace('onclick="guestLogin()">View my points</button>','onclick="guestLogin()">Log in</button>')}})();
 </script>
 </body>
 </html>
