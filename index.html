@@ -6,8 +6,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <script>if(window.top!==window.self){try{window.top.location=window.self.location.href}catch(e){document.documentElement.style.display="none"}}</script>
-<script>if(/[#?&\/]b[=\/][0-9a-f]{32}|[#?&]s=[A-Za-z0-9]|[#&]f=[0-9a-f]{6}/i.test(location.hash+location.search))document.documentElement.classList.add("xbooting")</script>
-<style>html.xbooting #view,html.xbooting #msg,html.xbooting #xbuildv{visibility:hidden}html.xbooting main::before{content:"";display:block;width:34px;height:34px;margin:28vh auto 0;border:3px solid #E3E0DA;border-top-color:#111;border-radius:50%;animation:xspin .8s linear infinite}@keyframes xspin{to{transform:rotate(360deg)}}</style>
+<script>try{var xp=sessionStorage.getItem("xp");if(xp){sessionStorage.removeItem("xp");if(/^\/[A-Za-z0-9._\/-]{1,80}$/.test(xp))history.replaceState(null,"",xp+location.search+location.hash)}}catch(e){}if(/[#?&\/]b[=\/][0-9a-f]{32}|[#?&]s=[A-Za-z0-9]|[#&]f=[0-9a-f]{6}/i.test(location.hash+location.search)||/^\/[A-Za-z0-9._-]{1,60}\/[a-z0-9]{8}\/?$/.test(location.pathname))document.documentElement.classList.add("xbooting")</script>
+<style>html.xbooting #view,html.xbooting #msg,html.xbooting #xbuildv{visibility:hidden}html.xbooting main::before{content:"";display:block;width:34px;height:34px;margin:28vh auto 0;border:3px solid #E3E0DA;border-top-color:#111;border-radius:50%;animation:xspin .8s linear infinite}@keyframes xspin{to{transform:rotate(360deg)}}html body .xml-url{font-family:'Space Grotesk',monospace;font-weight:600;background:#F2F0EC;border-radius:12px;padding:12px 14px;margin:10px 0 12px;word-break:break-all}
+</style>
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
 /* view mode: auto | mobile | desktop (saved on this device) */
@@ -1559,6 +1560,7 @@ async function boot(){
     var fm=String(location.hash||'').match(/[#&]f=([0-9a-f]{6})/i);if(fm){try{history.replaceState(null,'',location.pathname)}catch(e){}await friendLink(fm[1].toUpperCase());return}
     var sn=serialFrom(location.hash||location.search);if(sn){try{history.replaceState(null,'',location.pathname)}catch(e){}await onSerial(sn);return}
     var t=tokenFrom(location.hash||location.search);if(t){try{history.replaceState(null,'',location.pathname)}catch(e){}await onKey(t);return}
+    if(window.xPathRoute){var pr=xPathRoute();if(pr){await pr;if(card){render();return}}}
     if(!me){var gs=ld('fb-guest');if(gs){try{key=gs.k;wpin=gs.pin;wallet=await rpc('wallet',{k:gs.k,pin_:gs.pin});if(wallet)wmode='open';else{key=null;sv('fb-guest',null)}}catch(e){key=null}}}}
   render();
 }
@@ -1938,7 +1940,7 @@ async function snapRedeem(){var p=snapPot,av=p?Number(p.avail)||0:0;if(!(av>0))r
   catch(e){note(snapErr(e));await snapPotLoad();paintChat()}}
 /* ---- alerts: notifications + vibration for messages, transactions and scans ---- */
 var NOTIF=ld('fb-notif')!==false,ownAt=0,lastBal=null,bgMsgId=null;
-if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}}
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('/sw.js').catch(function(){})}catch(e){}}
 function notifyOK(){return 'Notification' in window&&Notification.permission==='granted'}
 function buzz(p){if(NOTIF&&navigator.vibrate){try{navigator.vibrate(p||[120,80,120])}catch(e){}}}
 function bellPaint(){var b=$('bell');if(!b)return;var p='Notification' in window?Notification.permission:'none';
@@ -3650,7 +3652,7 @@ var vWallet3=vWallet;vWallet=function(){var h=vWallet3.apply(this,arguments);if(
 /* 3. guest login (no bracelet in hand): username + PIN */
 var vLogin3=vLogin;vLogin=function(){var h=vLogin3.apply(this,arguments);
   return lmode==='guest'?h+'<div class="card"><h2>Show my QR</h2><p class="mut">Friend has no NFC? Show a QR that opens your business card. You need your username and PIN.</p><button class="go" onclick="qrOpen(\'login\')">\uD83D\uDCF1 Show my QR</button></div>':h};
-(function(){function done(){document.documentElement.classList.remove('xbooting')}boot().then(done,done);setTimeout(done,10000)})();
+(function(){function done(){document.documentElement.classList.remove('xbooting');if(window.xSync)xSync()}boot().then(done,done);setTimeout(done,10000)})();
 loadCms().then(function(){var ae=document.activeElement;if(!(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)))render()});
 </script>
 
@@ -5269,6 +5271,74 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
     h=h.replace('<button onclick="keySheet()">Print unused keys</button>','<button class="go" onclick="kpOpen()">View key pool</button><button onclick="keySheet()">Print unused keys</button>');
     return h+card()};
 })();
+
+/* ===== Real addresses for every screen + personal card links (xendcomp.com/<username>/<secret>) ===== */
+(function(){
+  var CARD=/^\/([A-Za-z0-9._-]{1,60})\/([a-z0-9]{8})\/?$/,cache={},popping=false,first=true,myPath=null,myBusy=false,resetArm=0;
+  if(location.protocol!=='file:')base=function(){return location.origin+'/'};
+  function linkKey(c){return 'L:'+c}
+  async function openLink(u,c){
+    var hit=cache['/'+u+'/'+c];if(hit){card=hit.card;cardMeta=hit.meta;tappedKey=hit.tk;wmode=null;showLogin=false;actStep=null;return true}
+    try{var r=await rpc('card_link',{p_u:u,p_c:c});if(!r||!r.card)return false;
+      card=r.card;tappedKey=linkKey(c);var m=r.meta||{};m.k=tappedKey;cardMeta=m;if(m.plan&&!card.plan)card.plan=m.plan;wmode=null;showLogin=false;actStep=null;return true}
+    catch(e){return false}}
+  /* called by boot() after the bracelet-link checks */
+  window.xPathRoute=function(){var p=location.pathname,m=CARD.exec(p);
+    if(m)return openLink(m[1],m[2]).then(function(ok){if(!ok){try{history.replaceState(null,'','/')}catch(e){}}});
+    if(p==='/activate'){actStep='code';return null}
+    if(p==='/login'){showLogin=true;lmode='guest';return null}
+    if(p==='/shop'){setTimeout(function(){try{xShop()}catch(e){}},400);return null}
+    if(p!=='/'&&p!=='/wallet'&&p!=='/index.html'){try{history.replaceState(null,'','/')}catch(e){}}
+    return null};
+  function want(){if(me)return null;
+    if(card&&card.path&&!(wallet&&wmode==='open'))return '/'+card.path;
+    if(wallet&&wmode==='open')return '/wallet';
+    if(claimTok||claimSerial||actStep==='code')return '/activate';
+    if(showLogin)return '/login';
+    return '/'}
+  window.xSync=function(){try{if(card&&card.path)cache['/'+card.path]={card:card,meta:cardMeta,tk:tappedKey};
+      if(document.documentElement.classList.contains('xbooting'))return;
+      var w=want();if(!w||popping)return;
+      if(w!==location.pathname){var u=w+location.search;if(first)history.replaceState({x:1},'',u);else history.pushState({x:1},'',u)}
+      first=false}catch(e){}};
+  var r0=render;render=function(){r0.apply(this,arguments);xSync()};
+  window.addEventListener('popstate',async function(){if(me)return;var p=location.pathname,m=CARD.exec(p);popping=true;
+    try{var g=document.getElementById('xguide');if(g)g.remove();if(window.xWhereClose)xWhereClose();
+      if(m){if(!(card&&card.path===m[1]+'/'+m[2])){var ok=await openLink(m[1],m[2]);if(!ok){card=null;history.replaceState(null,'','/')}}}
+      else{card=null;
+        if(p==='/wallet'){if(wallet){wmode='open';showLogin=false}else{showLogin=true;lmode='guest'}}
+        else if(p==='/login'){wmode=null;showLogin=true;lmode='guest'}
+        else if(p==='/activate'){wmode=null;showLogin=false;if(!claimTok&&!claimSerial)actStep='code'}
+        else{wmode=null;showLogin=false;actStep=null;claimTok=null;claimSerial=null}}
+      render();window.scrollTo(0,0)}finally{popping=false}});
+  /* a card opened from a link has no bracelet code: no chat button there */
+  var cv=vCardView;vCardView=function(c){var h=cv.apply(this,arguments);if(String(tappedKey||'').indexOf('L:')===0)h=h.replace(/<div class="card" style="text-align:center"><button class="go" style="width:100%" onclick="chatFromCard\(\)">[\s\S]*?<\/div>/,'');h=h.split('<div class="card"></div>').join('');return h};
+  /* owner: their personal link, copy, share, reset */
+  function full(){return location.origin+'/'+myPath}
+  async function loadMine(){if(myBusy||!key||!wpin)return;myBusy=true;try{var r=await rpc('my_link',{k:key,pin_:wpin});if(r&&r.ok){myPath=r.path;render()}}catch(e){}myBusy=false}
+  window.myLinkCopy=function(){if(!myPath)return;var u=full();try{navigator.clipboard.writeText(u).then(function(){toast('Link copied',true)},function(){toast(u,true)})}catch(e){toast(u,true)}};
+  window.myLinkShare=function(){if(!myPath)return;var u=full();if(navigator.share)navigator.share({title:(wallet&&wallet.name)||'My XEND card',url:u}).catch(function(){});else myLinkCopy()};
+  window.myLinkReset=async function(){if(Date.now()-resetArm>5000){resetArm=Date.now();render();return}resetArm=0;
+    try{var r=await rpc('my_link',{k:key,pin_:wpin,p_reset:true});if(r&&r.ok){myPath=r.path;Object.keys(cache).forEach(function(k){delete cache[k]});toast('New link made. The old one no longer works.',true)}else toast((r&&r.text)||'Could not reset.',false)}catch(e){toast(e.message,false)}render()};
+  var w0=vWallet;vWallet=function(){var h=w0.apply(this,arguments);
+    if(!wallet||wallet.pin_temp||mwMode||wmode!=='open')return h;
+    if(!myPath){loadMine();return h}
+    var armed=Date.now()-resetArm<5000;
+    return h+'<div class="card xmylink"><h2>Your personal link</h2><p class="mut">Share it anywhere. It opens your card directly, like a tap.</p>'+
+      '<div class="xml-url">'+esc(location.host+'/'+myPath)+'</div>'+
+      '<div class="row"><button class="go" onclick="myLinkShare()">Share</button><button onclick="myLinkCopy()">Copy</button><button class="'+(armed?'bad':'')+'" onclick="myLinkReset()">'+(armed?'Tap again to reset':'Reset link')+'</button></div>'+
+      '<p class="mut" style="font-size:13px;margin:8px 0 0">Reset gives you a new link and stops the old one working.</p></div>'};
+  var go0=guestOut;guestOut=function(){myPath=null;return go0.apply(this,arguments)};
+  /* QR: no owner QR on a card opened from a link; the owner's QR carries the personal link */
+  var qb=qrBtnRow;qrBtnRow=function(){if(String(tappedKey||'').indexOf('L:')===0)return '';return qb.apply(this,arguments)};
+  var qs=qrShow;qrShow=function(tok,name){var r=qs.apply(this,arguments);
+    try{if(card&&card.path&&location.protocol!=='file:'&&typeof qrcode==='function'){var x=qrcode(0,'M');x.addData(location.origin+'/'+card.path);x.make();
+      var box=document.querySelector('#pop .popcard svg');if(box)box.outerHTML=x.createSvgTag({cellSize:4,margin:2,scalable:true})}}catch(e){}
+    return r};
+})();
+
+/* link-opened card: My wallet goes to the normal login */
+(function(){var g=xGoWallet;xGoWallet=function(){if(String(tappedKey||'').indexOf('L:')===0){card=null;wmode=null;lmode='guest';showLogin=true;render();return}return g.apply(this,arguments)}})();
 </script>
 </body>
 </html>
