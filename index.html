@@ -24,6 +24,7 @@ html body #ordm .xsw button.sel{box-shadow:inset 0 0 0 1px rgba(0,0,0,.14),0 0 0
 html body #ordm label{font-weight:600;font-size:14px}
 html body #ordm #o_next{position:sticky;bottom:0;z-index:2;min-height:54px !important;box-shadow:0 -12px 16px 4px #FFFFFF}
 html body .xlogin-top{margin:4px 0 10px}html body .xback{min-height:40px;padding:0 16px;border-radius:999px}
+html body .xwa{display:flex;align-items:center;justify-content:center;gap:10px;background:#1FA855 !important;border-color:#1FA855 !important;color:#FFFFFF !important}html body .xwa-l{color:#1E7A43 !important;font-weight:600;font-size:14px}
 </style>
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
@@ -5371,7 +5372,7 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
     fp.who=w;fp.busy=true;render();
     try{var r=await sb.functions.invoke('xend-mail',{body:{who:w}});var d=r.data||{};
       if(r.error&&!d.text)throw new Error('Could not send the code. Try again.');
-      if(!d.ok){toast(d.text||'Could not send the code.',false);fp.busy=false;render();return}
+      if(!d.ok){if(/recovery email/i.test(d.text||'')){fp.noRec=d.text;fp.busy=false;render();return}toast(d.text||'Could not send the code.',false);fp.busy=false;render();return}
       fp.masked=d.masked||'your email';fp.step='code';fp.busy=false;render();setTimeout(function(){var i=$('fp_c');if(i)i.focus()},50)}
     catch(e){fp.busy=false;toast(e.message,false);render()}};
   window.fpFinish=async function(){if(!fp||fp.busy)return;var c=(($('fp_c')||{}).value||'').replace(/\D/g,''),a=(($('fp_p1')||{}).value||'').trim(),b=(($('fp_p2')||{}).value||'').trim();
@@ -5385,6 +5386,10 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
       q5Tone(true);toast('PIN changed. You are logged in.',true);render();window.scrollTo(0,0)}
     catch(e){fp.busy=false;toast(e.message,false);render()}};
   function vForgot(){
+    if(fp.noRec)return '<div class="card xact"><div class="xact-top"><span class="xact-ic" aria-hidden="true">!</span><div><h2>No recovery email</h2><p class="mut">This account has no recovery email yet, so we cannot send a code. XEND support will help you get back in.</p></div></div>'+
+      '<button type="button" class="go xakgo xwa" onclick="xSupport(\'pin\')">'+xWaIcon()+'Chat with XEND support</button>'+
+      '<p class="mut xhint" style="text-align:center">Have your bracelet with you. Support will check it is yours.</p>'+
+      '<button type="button" class="xaklink" onclick="fpClose()">Back to login</button></div>';
     if(fp.step==='who'&&fp.lock)return '<div class="card xact"><div class="xact-top"><span class="xact-ic" aria-hidden="true">?</span><div><h2>Forgot your PIN?</h2><p class="mut">We will email a code to the recovery email of this bracelet’s owner.</p></div></div><button type="button" class="go xakgo" onclick="fpSend()"'+(fp.busy?' disabled':'')+'>'+(fp.busy?'Sending…':'Email me a code')+'</button><button type="button" class="xaklink" onclick="fpClose()">Back</button></div>';
     if(fp.step==='who')return '<div class="card xact"><div class="xact-top"><span class="xact-ic" aria-hidden="true">?</span><div><h2>Forgot your PIN?</h2><p class="mut">We will email a code to your recovery email.</p></div></div>'+
       '<label class="xfl" for="fp_w">Username</label><input id="fp_w" value="'+esc(fp.who)+'" placeholder="e.g. atanga.lahre" autocapitalize="none" autocomplete="username" autocorrect="off" spellcheck="false" onkeydown="if(event.key===\'Enter\')fpSend()">'+
@@ -5462,6 +5467,21 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
         '<button type="button" class="xaklink" onclick="xPinOther()">Not your bracelet? Log in with a username</button></div>'}
     return vp.apply(this,arguments)};
 })();
+
+/* XEND customer support on WhatsApp */
+(function(){var N='233530519653';
+  window.xWaIcon=function(){return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="flex:none"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4a.4.4 0 0 0 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>'};
+  window.xSupport=function(kind){var who='';try{var f=window.fpRef&&fpRef();if(f&&f.who&&!f.lock)who=f.who;var g=document.getElementById('gname');if(!who&&g&&g.value)who=g.value.trim()}catch(e){}
+    var nm=(card&&card.name&&String(tappedKey||'').length===32)?card.name:'';
+    var t=kind==='pin'?'Hi XEND, I need help getting into my account (PIN reset).'+(who?' My username is '+who+'.':'')+(nm?' My bracelet shows the name '+nm+'.':''):'Hi XEND, I need help with my account.';
+    window.open('https://wa.me/'+N+'?text='+encodeURIComponent(t),'_blank','noopener')};
+  var help='<button type="button" class="xaklink xwa-l" onclick="xSupport(\'pin\')">'+'Need help? Chat with XEND support on WhatsApp</button>';
+  var vp=vPublic;vPublic=function(){var h=vp.apply(this,arguments);
+    if(window.fpRef&&fpRef()&&!fpRef().noRec)h=h.replace(/(<button type="button" class="xaklink" onclick="fpClose\(\)">[^<]*<\/button><\/div>)$/,function(m){return m.replace('</div>','')+help+'</div>'});
+    if(wmode==='pin'&&!wallet)h=h.replace('Not your bracelet? Log in with a username</button></div>','Not your bracelet? Log in with a username</button>'+help+'</div>');
+    return h};
+  var vl=vLogin;vLogin=function(){var h=vl.apply(this,arguments);if(lmode!=='guest')return h;
+    return h.replace(/(Forgot PIN\?<\/button>)/,'$1'+'</div><div style="margin-top:6px">'+help.replace('class="xaklink xwa-l"','class="xaklink xwa-l" style="width:auto;padding:0"')+'')}})();
 </script>
 </body>
 </html>
