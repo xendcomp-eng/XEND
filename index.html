@@ -1447,6 +1447,15 @@ html body .xakuser{display:flex;flex-direction:column;gap:2px;background:#F2F0EC
 html body .xakuser b{font-family:'Space Grotesk',sans-serif;font-size:1.25rem}
 html body .xakuser span{font-size:13px}
 html body .xakh{margin:4px 0 4px;font-size:1.1rem}
+html body .card .xstep{display:block;background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important;min-height:0 !important;margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#8A8A8A}
+html body .xtap{background:#F2F0EC;border-radius:18px;padding:22px 18px;text-align:center}
+html body .xtap p{margin:12px 0 0;font-size:15px;line-height:1.45}
+html body .xtap-r{display:block;width:64px;height:64px;margin:0 auto;border-radius:50%;border:3px solid #111111;position:relative}
+html body .xtap-r::after{content:'';position:absolute;inset:14px;border-radius:50%;background:#111111}
+html body .xtap.on .xtap-r{animation:xpulse 1.4s ease-in-out infinite}
+@keyframes xpulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.12);opacity:.6}}
+html body .xor{display:flex;align-items:center;gap:10px;margin:18px 0 4px;color:#8A8A8A;font-size:13px}
+html body .xor::before,html body .xor::after{content:'';flex:1;height:1px;background:#E3E0DA}
 </style>
 </head>
 <body>
@@ -5057,6 +5066,32 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
   window.bkPrint=function(){if(!bk)return;var w=window.open('','_blank');if(!w){toast('Allow pop-ups to print the sheet.',false);return}
     var rows=bk.out.filter(function(x){return x.ok}).map(function(x){return '<tr><td>'+esc(x.name)+'</td><td><b>'+esc(x.username)+'</b></td><td>0000</td></tr>'}).join('');
     w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>XEND guests</title><style>body{font-family:system-ui,Arial,sans-serif;margin:12mm;color:#111}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}h1{font-size:18pt}</style></head><body><h1>XEND guest logins</h1><p>Every guest starts on PIN 0000 and must choose their own PIN the first time they log in.</p><table><tr><th>Guest</th><th>Username</th><th>Starting PIN</th></tr>'+rows+'</table><script>setTimeout(function(){print()},300)<\/script></body></html>');w.document.close()};
+})();
+
+/* ===== Activate from the website: step 1 identifies the bracelet (tap, or the code on the band); only then step 2 asks for the key ===== */
+(function(){
+  var aNfc=null,aOn=false;
+  function aStop(){if(aNfc){try{aNfc.abort()}catch(e){}}aNfc=null;aOn=false}
+  var IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  window.akRead=async function(){if(!HAS)return;if(aOn)return;try{if(scanCtl){scanCtl.abort();scanCtl=null;nfcOn=false}}catch(e){}
+    var ctl=aNfc=new AbortController();aOn=true;render();
+    try{var r=new NDEFReader();await r.scan({signal:ctl.signal});
+      r.onreading=function(e){var t='';(e.message.records||[]).forEach(function(x){if(x.recordType==='url'||x.recordType==='text'){try{t+=new TextDecoder(x.encoding||'utf-8').decode(x.data)+' '}catch(z){}}});
+        var k=tokenFrom(t),s=k?null:serialFrom(t);if(!k&&!s){toast('That is not an XEND bracelet.',false);return}
+        aStop();q5Tone(true);if(k)onKey(k);else onSerial(s)};
+      r.onreadingerror=function(){toast('Could not read the bracelet. Hold it still and try again.',false)}}
+    catch(e){aStop();toast('Could not start the reader. Type the code on the band instead.',false);render()}};
+  window.akBack=function(){aStop();actStep=null;render()};
+  vActCode=function(){
+    var tapTxt=HAS?(aOn?'Ready. Hold your bracelet flat against the back of your phone.':'Tap the button, then hold your bracelet against the back of your phone.')
+      :(IOS?'Hold your bracelet near the top of your iPhone. A notification pops up. Tap it and you will come straight back here.':'Hold your bracelet against the back of your phone. If nothing happens, type the code printed on the band below.');
+    return '<div class="card xact"><span class="xstep">Step 1 of 2</span><div class="xact-top"><span class="xact-ic" aria-hidden="true">X</span><div><h2>Which bracelet?</h2><p class="mut">Your key works with any XEND bracelet, so we first need to know which one you are switching on.</p></div></div>'+
+      '<div class="xtap'+(aOn?' on':'')+'"><span class="xtap-r" aria-hidden="true"></span><p>'+tapTxt+'</p>'+(HAS&&!aOn?'<button type="button" class="go xakgo" style="margin-top:12px" onclick="akRead()">Read my bracelet</button>':'')+'</div>'+
+      '<div class="xor"><span>or</span></div>'+
+      '<label class="xfl" for="acode">Code printed on the band</label><input id="acode" placeholder="e.g. K7M4Q-92XWD" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key===\'Enter\')lookupCode()">'+
+      '<button type="button" class="go xakgo" onclick="lookupCode()">Continue</button><button type="button" class="xaklink" onclick="akBack()">Back</button></div>'};
+  var lk0=lookupCode;lookupCode=async function(){aStop();return lk0.apply(this,arguments)};
+  var cl0=vClaim;vClaim=function(){aStop();return cl0.apply(this,arguments).replace('<div class="card xact">','<div class="card xact"><span class="xstep">Step 2 of 2</span>')};
 })();
 </script>
 </body>
