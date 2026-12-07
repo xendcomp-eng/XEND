@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <script>if(window.top!==window.self){try{window.top.location=window.self.location.href}catch(e){document.documentElement.style.display="none"}}</script>
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
@@ -1234,6 +1236,122 @@ html #cmpm .card { width: min(100%, 720px) !important; max-width: 720px !importa
 html[data-short="1"] .popcard .bal { font-size: 2.1rem; }
 html[data-short="1"] .popcard { padding: 14px 16px !important; }
 html, body { overflow-x: clip; }
+
+/* ===== XEND CLEAN LIGHT (Dec 2026): matches the new shop and tap card designs. Visual layer only. ===== */
+html:root{
+  --bg:#F7F6F3;--card:#FFFFFF;--ink:#111111;--mut:#5B5B5B;--line:#ECEAE6;--fld:#DDD9D2;--edge:#ECEAE6;
+  --acc:#111111;--onacc:#FFFFFF;--hdr:rgba(255,255,255,.92);--bad:#B42318;--onbg:#111111;--onfg:#FFFFFF;
+  --errbg:#FDECEC;--errfg:#8A1C12;--xo:#C94814;--xg:#1E6B3A;--soft:#F2F0EC;
+  --glass-a:#FFFFFF;--glass-b:#FFFFFF;--glass-edge:#ECEAE6;--glass-hi:transparent;--glass-sh:0 1px 3px rgba(0,0,0,.05);
+  --field:#FFFFFF;--field-edge:#DDD9D2;--sheet:#FFFFFF;--orb-a:transparent;--orb-b:transparent;--orb-c:transparent;--h1-a:#111111;--h1-b:#111111;
+  --radius-sm:12px;--radius-md:18px;--radius-lg:22px;--radius-xl:28px;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.05);--shadow-md:0 8px 24px -10px rgba(0,0,0,.12);--shadow-lg:0 24px 48px -16px rgba(0,0,0,.18);
+  color-scheme:light}
+
+html body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
+html body::before{display:none}
+html body h1,html body h2,html body h3,.xhero h1,.bal,.big{font-family:'Space Grotesk',Inter,system-ui,sans-serif;letter-spacing:-.3px;color:var(--ink);-webkit-text-fill-color:currentColor;background:none}
+
+/* header: white bar, black wordmark */
+html body header{background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);box-shadow:none;color:var(--ink)}
+html body header b{background:none;-webkit-text-fill-color:currentColor;color:var(--ink);font-family:'Space Grotesk',sans-serif;letter-spacing:3px}
+html body header .mut{background:var(--soft);border:1px solid var(--line);color:var(--mut)}
+html body header button{background:#FFFFFF;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+
+/* cards */
+html body .card{background:#FFFFFF;border:1px solid var(--line);border-radius:22px;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--shadow-sm)}
+html body #ordm .card,html body #cmpm .card{background:#FFFFFF;-webkit-backdrop-filter:none;backdrop-filter:none}
+html body .mut{color:var(--mut)}
+
+/* event points card: black, like the new site's dark band */
+html body .card:has(.bal):not(.xmny),html body .popcard{background:#111111;color:#FFFFFF;border:1px solid #111111;box-shadow:var(--shadow-md)}
+html body .card:has(.bal):not(.xmny)::before{display:none}
+html body .card:has(.bal):not(.xmny) .mut,html body .popcard .mut{color:#CFCFCF}
+html body .card:has(.bal):not(.xmny) .bal,html body .popcard .bal,html body .card:has(.bal):not(.xmny) h2{color:#FFFFFF}
+html body .card:has(.bal):not(.xmny) .tag{background:#FFFFFF;color:#111111;border-color:transparent}
+html body .card:has(.bal):not(.xmny) .xk>div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+html body .card:has(.bal):not(.xmny) button{background:rgba(255,255,255,.1);color:#FFFFFF;border:1px solid rgba(255,255,255,.22)}
+html body .card:has(.bal):not(.xmny) button.go{background:#FFFFFF;color:#111111;border-color:#FFFFFF}
+
+/* money wallet: flat deep green */
+html body .card.xmny{background:#14462C;border:1px solid #14462C;box-shadow:var(--shadow-md)}
+html body .card.xmny::before{display:none}
+html body .card.xmny .bal{background:none;-webkit-text-fill-color:#FFFFFF;color:#FFFFFF}
+html body .card.xmny button{background:rgba(255,255,255,.1);color:#FFFFFF;border:1px solid rgba(255,255,255,.24);-webkit-backdrop-filter:none;backdrop-filter:none}
+html body .card.xmny button.go{background:#FFFFFF;color:#14462C;border-color:#FFFFFF}
+
+/* buttons: pills; primary is black */
+html body button{background:#FFFFFF;color:var(--ink);border:1px solid var(--fld);border-radius:999px;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;font-weight:600;min-height:44px}
+html body button:hover:not(:disabled){background:var(--soft);transform:none}
+html body button.go{background:#111111;color:#FFFFFF;border-color:#111111;box-shadow:none}
+html body button.go:hover:not(:disabled){background:#2B2B2B}
+html body button.bad{background:#FFFFFF;color:var(--bad);border-color:#F1C6C2}
+html body button.on{background:#111111;color:#FFFFFF;border-color:#111111}
+html body a.go{background:#111111;color:#FFFFFF;border-radius:999px}
+
+/* fields */
+html body input,html body select,html body textarea{background:#FFFFFF;border:1px solid var(--fld);border-radius:12px;color:var(--ink);-webkit-backdrop-filter:none;backdrop-filter:none}
+html body input:focus,html body select:focus,html body textarea:focus{border-color:#111111;box-shadow:0 0 0 3px rgba(17,17,17,.08)}
+
+/* tabs and segmented controls */
+html body .seg{background:var(--soft);border:1px solid var(--line);border-radius:999px}
+html body .seg button.on{background:#111111;color:#FFFFFF}
+html body .tabs button{border-radius:999px;background:#FFFFFF;border:1px solid var(--line)}
+html body .tabs button.on{background:#111111;color:#FFFFFF;border-color:#111111}
+
+/* messages, tags, toast */
+html body .msg.ok{background:#E8F3EC;color:#1E6B3A;border-color:#CBE6D4}
+html body .msg.err,html body .err{background:var(--errbg);color:var(--errfg)}
+html body .tag{border-radius:999px}
+html body .tag.ok{background:#E8F3EC;color:#1E6B3A}
+html body #toast{background:#111111;color:#FFFFFF;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:14px}
+html body #toast.err{background:#8A1C12;color:#FFFFFF}
+html body .ic{background:var(--soft)}
+
+/* storefront */
+html body .xban{background:#111111;color:#FFFFFF}
+html body .xhero h1{background:none;-webkit-text-fill-color:currentColor;color:#111111;font-weight:700;letter-spacing:-1px}
+html body .xgrid .card{border-radius:24px}
+html body .xsw button{border-radius:50%}
+html body .xsw button.sel{outline:2px solid #111111;outline-offset:2px}
+html body .xcmp th.hl,html body .xcmp td.hl{background:var(--soft)}
+
+/* tap card: XEND digital card layout */
+html body .xcardv{background:#F7F6F3;border:none;box-shadow:none;padding:6px 2px 4px}
+html body .xcardv .xchead{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:600;letter-spacing:1.6px;color:#6B6B6B;margin:0 0 14px}
+html body .xcardv .xchead i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--xo);margin-right:7px;vertical-align:1px}
+html body .xcardv .ph{border:2px solid var(--xo);padding:6px;background:#FFFFFF;border-radius:50%;box-sizing:border-box;width:128px !important;height:128px !important}
+html body .xcardv .ph img{border-radius:50%}
+html body .xcardv h2{text-transform:uppercase;letter-spacing:.5px;font-size:1.55rem !important}
+html body .xcardv .xbio{color:#5B5B5B}
+html body .xtqr{background:#3F3F3F !important}
+html body .xtiles{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px !important;margin:18px 0 !important}
+html body .xtile{aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#FFFFFF;border:none;border-radius:20px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:8px;color:#111111;text-decoration:none;min-height:0;font:inherit}
+html body .xtile:hover{background:#FFFFFF;box-shadow:0 4px 14px -6px rgba(0,0,0,.18)}
+html body .xtile .stile{width:46px !important;height:46px !important;border-radius:14px !important;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#FFFFFF;font-weight:700}
+html body .xtile .stile img{max-width:60%;max-height:60%}
+html body .xtile .stile img.full{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:cover}
+html body .xtile .xtl{font-size:12.5px;font-weight:600;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .xtiles>:not(.xtile){justify-self:center;align-self:center}
+/* landing sections */
+html body .xsec{margin:28px 0 8px}
+html body .xsec h2{font-size:1.7rem;margin:0 0 14px}
+html body .xsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+html body .xstep,html body .xuse{background:#FFFFFF;border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px}
+html body .xstep span{width:34px;height:34px;border-radius:50%;background:#111111;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:'Space Grotesk',sans-serif}
+html body .xstep p,html body .xuse p{margin:0;line-height:1.55}
+html body .xuses{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+html body .xdark{margin-top:12px;background:#111111;color:#FFFFFF;border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:4px}
+html body .xdark span{color:#CFCFCF}
+html body .xfaq{background:#FFFFFF;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:10px}
+html body .xfaq summary{font-weight:600;cursor:pointer}
+html body .xfaq p{margin:10px 0 0;line-height:1.55}
+/* Save contact is the main action on a card */
+html body button[onclick*="'c_save'"]{background:#C94814 !important;color:#FFFFFF !important;border-color:#C94814 !important;width:100%;min-height:52px;border-radius:16px;font-size:1rem}
+html body .xcardv .row{gap:8px}
+/* no build/debug text for visitors */
+html body #xbuildv{display:none}
+html body #nfc:empty{display:none}
 </style>
 </head>
 <body>
@@ -1241,7 +1359,7 @@ html, body { overflow-x: clip; }
 <main>
 <div id="msg"></div><div id="view"></div>
 </main>
-<p class="mut" style="text-align:center;font-size:.75rem;margin:0 0 24px">Version: 11 Nov 2026 · token sources + Paystack payouts</p>
+<p id="xbuildv" class="mut" style="text-align:center;font-size:.75rem;margin:0 0 24px">Version: 11 Nov 2026 · token sources + Paystack payouts</p>
 <div id="pop"></div><div id="toast" role="status"></div><div id="ver" style="display:none;text-align:center;font-size:.7rem;opacity:.5;padding:10px 0 18px">Version 2026-11-12 09:05</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
@@ -4621,6 +4739,64 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
   try{await rpc('plan_upgrade',{k:key,pin_:wpin});wallet=await rpc('wallet',{k:key,pin_:wpin});mw=null;payShow('<h2>You are on XEND Pro 1 ✓</h2><p>All Pro features are now unlocked.</p>');render()}
   catch(e){payShow('<h2>Money added, upgrade not finished</h2><p>'+esc(e.message)+'</p><p class="mut">Your money is safe in your wallet. Tap Upgrade again to finish.</p>')}}
 
+
+/* ===== XEND clean light (Dec 2026): tap card tiles, My QR tile, landing sections. Layout only; no data or logic changes. ===== */
+(function(){
+  var QRSVG='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.3"></rect><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.3"></rect><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.3"></rect><path d="M14 14h3v3M20.5 14v.01M14 20.5h6.5M20.5 17v3.5"></path></svg>';
+  var big=false;
+  var xTile0=xTile;
+  xTile=function(t,label,href,preview){
+    if(!big)return xTile0.apply(this,arguments);
+    var box=xTile0(t,label,null,preview).replace(/^<span /,'<span aria-hidden="true" ');
+    var inner=box+'<span class="xtl">'+esc(label)+'</span>';
+    return href?'<a class="xtile" href="'+esc(href)+'" target="_blank" rel="noopener" aria-label="'+esc(label)+'">'+inner+'</a>':'<span class="xtile">'+inner+'</span>'};
+  var cust0=xCustIcon;
+  xCustIcon=function(b){
+    if(!big)return cust0.apply(this,arguments);
+    var h=b.u?xlink(b.u):'',lab=String(b.t||'Link');
+    var box=cust0({t:b.t,i:b.i,u:''}).replace(/^<span /,'<span aria-hidden="true" ');
+    var inner=box+'<span class="xtl">'+esc(lab)+'</span>';
+    return h?'<a class="xtile" href="'+esc(h)+'" target="_blank" rel="noopener" aria-label="'+esc(lab)+'">'+inner+'</a>':'<span class="xtile">'+inner+'</span>'};
+  var qr0=qrBtnRow;
+  qrBtnRow=function(){var r=qr0.apply(this,arguments);return (big&&r)?'<!--XQR-->':r};
+  var card0=vCardView;
+  vCardView=function(c){
+    var h;big=true;try{h=card0.apply(this,arguments)}finally{big=false}
+    var wantQr=h.indexOf('<!--XQR-->')>=0;h=h.split('<!--XQR-->').join('');
+    var qt=wantQr?'<button type="button" class="xtile" onclick="qrOpen()"><span class="stile xtqr" aria-hidden="true">'+QRSVG+'</span><span class="xtl">My QR</span></button>':'';
+    var grid='<div class="row" style="justify-content:center;gap:12px;margin:16px 0">';
+    var gi=h.indexOf(grid);
+    if(gi>=0){h=h.slice(0,gi)+'<div class="xtiles">'+h.slice(gi+grid.length);gi=h.indexOf('<div class="xtiles">');
+      if(qt){var end=h.indexOf('</div>',gi+20);h=h.slice(0,end)+qt+h.slice(end)}}
+    else if(qt){h=h.replace('<div style="height:12px"></div>','<div class="xtiles">'+qt+'</div>')}
+    h=h.replace('<div class="card" style="text-align:center"><div class="ph"','<div class="card xcardv" style="text-align:center"><div class="xchead"><span><i></i>XEND · DIGITAL CARD</span></div><div class="ph"');
+    return h};
+
+  var land0=vLanding;
+  vLanding=function(){
+    var h=land0.apply(this,arguments);
+    if(h.indexOf('id="xfoot"')<0)return h;
+    var step=function(n,t,d){return '<div class="xstep"><span>'+n+'</span><b>'+t+'</b><p class="mut">'+d+'</p></div>'};
+    var use=function(t,d){return '<div class="xuse"><b>'+t+'</b><p class="mut">'+d+'</p></div>'};
+    var faq=function(q,a){return '<details class="xfaq"><summary>'+q+'</summary><p class="mut">'+a+'</p></details>'};
+    var add='<section class="xsec" id="xhow"><h2>How it works</h2><div class="xsteps">'+
+      step(1,'Set up your card','Activate your bracelet with the key in the box, then add your name, photo, number and socials.')+
+      step(2,'Tap a phone','Hold your wrist near the top of their phone. Your card opens in their browser, with nothing to install.')+
+      step(3,'Get saved','They save you to their contacts in one tap. No NFC? They scan your QR.')+'</div></section>'+
+      '<section class="xsec" id="xuses"><h2>Who it’s for</h2><div class="xuses">'+
+      use('Networking','Conferences, meetings, church and campus events. Never run out of business cards.')+
+      use('Creators','Send people straight to your Instagram, TikTok, WhatsApp or shop link.')+
+      use('Safety','Emergency (ICE) contacts on your band, so a helper can reach your family fast.')+
+      use('Events and tours','Entry, activities, luggage and payments for festivals and tour groups.')+'</div>'+
+      '<div class="xdark"><b>You decide what people see.</b><span>Hide any button, change details any time, PIN protected, freeze it if lost.</span></div></section>'+
+      '<section class="xsec" id="xfaq"><h2>FAQ</h2>'+
+      faq('Does the other person need an app?','No. Most iPhones and Android phones open your card in the browser. Older phones can scan your QR.')+
+      faq('Does it need charging?','Never. The chip has no battery: the phone powers it during the tap.')+
+      faq('Can I change my details or hide buttons?','Yes, any time, from your XEND login. Your card is PIN protected.')+
+      faq('What if I lose it?','Log in and freeze it. Nobody can use it until you unfreeze it.')+
+      faq('How do I pay?','Mobile Money or card, securely through Paystack.')+'</section>';
+    return h.replace('<p id="xfoot"',add+'<p id="xfoot"')};
+})();
 </script>
 </body>
 </html>
