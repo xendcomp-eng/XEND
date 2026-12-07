@@ -1352,6 +1352,8 @@ html body .xcardv .row{gap:8px}
 /* no build/debug text for visitors */
 html body #xbuildv{display:none}
 html body #nfc:empty{display:none}
+html body .xtopbtns{margin:4px 0 14px}
+html body .xhero-end{margin:36px 0 8px;padding-top:28px;border-top:1px solid var(--line)}
 /* homepage (clean light) */
 html body .xlnav{display:flex;gap:22px;flex-wrap:wrap;margin:2px 0 18px;font-size:15px}
 html body .xlnav a{color:#111111;text-decoration:none;padding:8px 0}
@@ -4852,7 +4854,11 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
       faq('Can I change my details or hide buttons?','Yes, any time, from your XEND login. Your card is PIN protected.')+
       faq('What if I lose it?','Log in and freeze it. Nobody can use it until you unfreeze it.')+
       faq('How do I pay?','Mobile Money or card, securely through Paystack.')+'</section>';
-    return h.replace('<p id="xfoot"',add+'<p id="xfoot"')};
+    var hs=h.indexOf('<section class="xhero'),he=hs>=0?h.indexOf('</section>',hs):-1,hero='',btns='';
+    if(hs>=0&&he>0){hero=h.slice(hs,he+10);h=h.slice(0,hs)+'<!--XHERO-->'+h.slice(he+10);
+      var pe=hero.indexOf('</p>');if(pe>0){btns=hero.slice(pe+4,hero.length-10);hero=hero.slice(0,pe+4)+'</section>'}
+      h=h.replace('<!--XHERO-->',btns?'<div class="xtopbtns">'+btns+'</div>':'')}
+    return h.replace('<p id="xfoot"',add+(hero?hero.replace('class="xhero anim-slide-up"','class="xhero xhero-end"'):'')+'<p id="xfoot"')};
 })();
 
 /* ===== Essentials-only home for people who are not in an event or tour (Dec 2026) =====
