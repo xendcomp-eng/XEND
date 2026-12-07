@@ -23,6 +23,7 @@ html body #ordm .xsw button{flex:0 0 30px !important;width:30px !important;heigh
 html body #ordm .xsw button.sel{box-shadow:inset 0 0 0 1px rgba(0,0,0,.14),0 0 0 3px #FFFFFF,0 0 0 5px #111111 !important}
 html body #ordm label{font-weight:600;font-size:14px}
 html body #ordm #o_next{position:sticky;bottom:0;z-index:2;min-height:54px !important;box-shadow:0 -12px 16px 4px #FFFFFF}
+html body .xlogin-top{margin:4px 0 10px}html body .xback{min-height:40px;padding:0 16px;border-radius:999px}
 </style>
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
@@ -5311,6 +5312,7 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
     if(p!=='/'&&p!=='/wallet'&&p!=='/index.html'){try{history.replaceState(null,'','/')}catch(e){}}
     return null};
   function want(){if(me)return null;
+    if(showLogin&&!wallet)return '/login';
     if(card&&card.path&&!(wallet&&wmode==='open'))return '/'+card.path;
     if(wallet&&wmode==='open')return '/wallet';
     if(claimTok||claimSerial||actStep==='code')return '/activate';
@@ -5431,6 +5433,15 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
   var rd=render;render=function(){rd.apply(this,arguments);
     try{if(card&&card.name&&/^[0-9a-f]{32}$/.test(String(tappedKey||''))&&!me){var key='xc-'+tappedKey,j=JSON.stringify(card);if(localStorage.getItem(key)!==j){localStorage.setItem(key,j);
       var L=JSON.parse(localStorage.getItem('xc-list')||'[]').filter(function(x){return x!==key});L.unshift(key);L.slice(30).forEach(function(x){localStorage.removeItem(x)});localStorage.setItem('xc-list',JSON.stringify(L.slice(0,30)))}}}catch(e){}}})();
+
+/* Log in opens its own screen at the top instead of a form at the bottom of the homepage */
+(function(){var was=false;
+  var vp=vPublic;vPublic=function(){
+    if(showLogin&&!wallet&&!me&&!claimTok&&!claimSerial&&actStep!=='code'&&!(window.fpRef&&fpRef()))
+      return '<div class="xlogin-top"><button type="button" class="xback" onclick="xLoginBack()">← Back</button></div>'+vLogin();
+    return vp.apply(this,arguments)};
+  window.xLoginBack=function(){if(!card&&history.length>1&&location.pathname==='/login'){history.back();return}showLogin=false;render()};
+  var rd=render;render=function(){rd.apply(this,arguments);var on=!!(showLogin&&!wallet&&!me);if(on&&!was){try{window.scrollTo(0,0)}catch(e){}setTimeout(function(){var g=document.getElementById('gname');if(g&&matchMedia('(min-width:700px)').matches)g.focus()},60)}was=on}})();
 </script>
 </body>
 </html>
