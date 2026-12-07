@@ -1475,6 +1475,29 @@ html body .xhelp{width:100%;margin-top:10px;background:#F2F0EC !important;border
 #xguide .xg-dots span.on{background:#111;width:22px;border-radius:8px}
 #xguide .xg-row{display:flex;gap:10px}
 #xguide .xg-row button{flex:1;min-height:52px}
+html body .xos{display:inline-flex;background:#E3E0DA;border-radius:999px;padding:4px;gap:4px;margin-bottom:16px}
+html body .xos button{min-height:38px;padding:0 20px;border-radius:999px;border:0 !important;background:transparent !important;color:#4A4A4A !important;font-weight:600;box-shadow:none}
+html body .xos button.on{background:#FFFFFF !important;color:#111111 !important;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+html body .xph{position:relative;width:200px;height:200px;margin:0 auto;background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important;border-radius:0 !important}
+html body .xph-body{position:absolute;left:50%;top:6px;width:96px;height:188px;margin-left:-48px;border:3px solid #111111;border-radius:22px;background:#FFFFFF}
+html body .xph-isl{position:absolute;top:8px;left:50%;width:30px;height:8px;margin-left:-15px;border-radius:8px;background:#111}
+html body .xph-cam{position:absolute;top:10px;left:10px;width:22px;height:22px;border-radius:7px;border:2px solid #111}
+html body .xglow{position:absolute;left:50%;width:0;height:0}
+html body .xph.ios .xglow{top:-2px}
+html body .xph.android .xglow{top:50%}
+html body .xglow i{position:absolute;left:-18px;top:-18px;width:36px;height:36px;border-radius:50%;background:rgba(46,160,90,.35);box-shadow:0 0 18px 6px rgba(46,160,90,.45);animation:xrad 2s ease-out infinite}
+html body .xglow i:nth-child(2){animation-delay:.66s}
+html body .xglow i:nth-child(3){animation-delay:1.33s}
+@keyframes xrad{0%{transform:scale(.4);opacity:1}100%{transform:scale(2.6);opacity:0}}
+html body .xbd{position:absolute;width:62px;height:24px;margin:-12px 0 0 -31px;border:3px solid #111;border-radius:50%;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center}
+html body .xbd b{width:18px;height:13px;border-radius:3px;background:#111}
+html body .xph.ios .xbd{animation:xswipe 3s ease-in-out infinite}
+html body .xph.android .xbd{animation:xhold 3s ease-in-out infinite}
+@keyframes xswipe{0%{left:8%;top:4px;opacity:0}15%{opacity:1}55%{left:50%;top:4px}75%{left:92%;top:4px;opacity:1}100%{left:92%;top:4px;opacity:0}}
+@keyframes xhold{0%{left:96%;top:85%;opacity:0}15%{opacity:1}50%,85%{left:50%;top:50%;opacity:1}100%{left:50%;top:50%;opacity:0}}
+html body .xph-t{margin:6px 0 0 !important;font-size:13px !important;font-weight:700;color:#1E6B3A}
+@media (prefers-reduced-motion:reduce){html body .xbd,html body .xglow i{animation:none}html body .xph.ios .xbd{left:50%;top:4px}html body .xph.android .xbd{left:50%;top:50%}}
+#xguide .xg-demo{padding:12px 0 4px}#xguide .xg-demo .xph-t{min-height:0}
 </style>
 </head>
 <body>
@@ -5123,20 +5146,20 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
   var IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   var G=[
     {t:'Get these 3 things ready',d:'Your XEND bracelet, the small key card from the box, and your phone. Nothing to download.',p:svg('<g transform="translate(48,66)">'+band+'</g><g transform="translate(120,66)">'+card+'</g><g transform="translate(196,66)">'+phone+'</g>')},
-    {t:'1. Tap the bracelet on your phone',d:IOS?'Hold the bracelet near the top of your iPhone. A message pops up at the top of the screen. Tap it.':'Hold the bracelet flat against the back of your phone, near the middle. Keep it still for a second.',p:svg('<g transform="translate(140,66)">'+phone+'</g><g transform="translate(78,'+(IOS?30:66)+') rotate(-20)">'+band+'</g><path d="M104 '+(IOS?28:60)+' q8 6 0 12 M112 '+(IOS?24:56)+' q12 10 0 20" '+S+'/>')},
+    function(){return {t:'1. Tap the bracelet on your phone',d:window.xPhoneTxt?xPhoneTxt():'',p:window.xPhoneDemo?'<div class="xg-demo">'+xPhoneDemo()+'</div>':''}},
     {t:'2. Scan or type your key',d:'Tap Scan and point the camera at the QR code on the key card. Or type the key: it starts with XK.',p:svg('<g transform="translate(78,66)">'+card+'</g><g transform="translate(170,66)">'+phone+'</g><path d="M110 66 h28 m-8 -7 l8 7 l-8 7" '+S+'/>')},
     {t:'3. Your name, then Activate',d:'Type your name the way you want people to see it. Tap Activate. Your card is ready to share.',p:svg('<g transform="translate(120,66)">'+phone+'</g><circle cx="120" cy="56" r="12" '+S+'/><line x1="104" y1="80" x2="136" y2="80" '+S+'/>')},
     {t:'4. Choose your own PIN',d:'You start on PIN 0000. The app asks you to pick a new 4 to 6 digit PIN straight away. Keep it secret.',p:svg('<g transform="translate(120,66)">'+phone+'</g><circle cx="104" cy="60" r="4" fill="#111"/><circle cx="115" cy="60" r="4" fill="#111"/><circle cx="126" cy="60" r="4" fill="#111"/><circle cx="137" cy="60" r="4" fill="#111"/>')}
   ];
   var gi=0;
-  function gDraw(){var o=document.getElementById('xguide');if(!o)return;var g=G[gi],last=gi===G.length-1;
+  function gDraw(){var o=document.getElementById('xguide');if(!o)return;var g=(typeof G[gi]==='function')?G[gi]():G[gi],last=gi===G.length-1;
     o.innerHTML='<div class="xg" role="dialog" aria-modal="true" aria-label="How to activate"><button type="button" class="xg-x" onclick="akGuideClose()" aria-label="Close">✕</button>'+
       '<div class="xg-pic">'+g.p+'</div><h2>'+g.t+'</h2><p>'+g.d+'</p>'+
       '<div class="xg-dots">'+G.map(function(_,i){return '<span'+(i===gi?' class="on"':'')+'></span>'}).join('')+'</div>'+
       '<div class="xg-row">'+(gi?'<button type="button" onclick="akGuideGo(-1)">Back</button>':'<button type="button" onclick="akGuideClose()">Skip</button>')+
       '<button type="button" class="go" onclick="'+(last?'akGuideClose()':'akGuideGo(1)')+'">'+(last?'Got it, start':'Next')+'</button></div></div>'}
   window.akGuide=function(){gi=0;var o=document.getElementById('xguide');if(!o){o=document.createElement('div');o.id='xguide';o.onclick=function(e){if(e.target===o)akGuideClose()};document.body.appendChild(o)}gDraw()};
-  window.akGuideGo=function(n){gi=Math.max(0,Math.min(G.length-1,gi+n));gDraw()};
+  window.akGuideRedraw=function(){gDraw()};window.akGuideGo=function(n){gi=Math.max(0,Math.min(G.length-1,gi+n));gDraw()};
   window.akGuideClose=function(){var o=document.getElementById('xguide');if(o)o.remove();try{localStorage.setItem('xact-guide','1')}catch(e){}};
   /* first time someone taps Activate on the website, show the guide automatically */
   var ao=actOpen;actOpen=function(){ao.apply(this,arguments);var seen=false;try{seen=localStorage.getItem('xact-guide')==='1'}catch(e){}if(!seen)setTimeout(akGuide,60)};
@@ -5146,6 +5169,23 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
   var c1=vActCode;vActCode=function(){return c1.apply(this,arguments).replace('<span class="xstep">Step 1 of 2</span>',bar(1)).replace('<button type="button" class="xaklink" onclick="akBack()">Back</button>',help+'<button type="button" class="xaklink" onclick="akBack()">Back</button>')};
   var c2=vClaim;vClaim=function(){return c2.apply(this,arguments).replace('<span class="xstep">Step 2 of 2</span>',bar(2)).replace('<button type="button" class="xaklink" onclick="akCancel()">',help+'<button type="button" class="xaklink" onclick="akCancel()">')};
   var w3=vWallet;vWallet=function(){var h=w3.apply(this,arguments);if(wallet&&wallet.pin_temp&&!mwMode)h=h.replace('<div class="card xact">','<div class="card xact">'+bar(3));return h};
+})();
+
+/* ===== Phone picker + NFC glow: iPhone reader is at the top edge, most Androids in the middle of the back ===== */
+(function(){
+  var IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var os=null;try{os=localStorage.getItem('xact-os')}catch(e){}
+  if(os!=='ios'&&os!=='android')os=IOS?'ios':(/Android/i.test(navigator.userAgent)?'android':'ios');
+  window.akSetOS=function(o){os=o;try{localStorage.setItem('xact-os',o)}catch(e){}if(document.getElementById('xguide')&&window.akGuideRedraw)akGuideRedraw();render()};
+  window.xPhoneTxt=function(){return os==='ios'
+    ?'Slowly slide the bracelet over the <b>top edge</b> of your iPhone, where it glows. A message pops up at the top of the screen. Tap it.'
+    :'Place the bracelet flat on the <b>back</b> of your phone, over the glow in the middle. Hold still for 2 seconds. NFC must be on (Settings › Connections › NFC).'};
+  window.xPhoneDemo=function(){
+    return '<div class="xos" role="group" aria-label="Your phone"><button type="button" class="'+(os==='ios'?'on':'')+'" onclick="akSetOS(\'ios\')" aria-pressed="'+(os==='ios')+'">iPhone</button><button type="button" class="'+(os==='android'?'on':'')+'" onclick="akSetOS(\'android\')" aria-pressed="'+(os==='android')+'">Android</button></div>'+
+      '<div class="xph '+os+'" aria-hidden="true"><div class="xph-body">'+(os==='ios'?'<span class="xph-isl"></span>':'<span class="xph-cam"></span>')+'<span class="xglow"><i></i><i></i><i></i></span></div><span class="xbd"><b></b></span></div>'+
+      '<p class="xph-t">'+(os==='ios'?'iPhone: top edge':'Android: middle of the back')+'</p>'};
+  /* step 1 screen: swap the plain circle for the picker + glow */
+  var c=vActCode;vActCode=function(){return c.apply(this,arguments).replace(/<span class="xtap-r"[^>]*><\/span><p>[\s\S]*?<\/p>/,xPhoneDemo()+'<p>'+xPhoneTxt()+'</p>')};
 })();
 </script>
 </body>
