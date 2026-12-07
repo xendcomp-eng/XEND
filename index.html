@@ -2256,7 +2256,7 @@ function tapStop(){if(tapCtl){try{tapCtl.abort()}catch(e){}tapCtl=null}}
 var vCardView0=vCardView;
 vCardView=function(c){var gs=ld('fb-guest'),b='';
   if(gs&&feat('chat')&&tappedKey&&tappedKey!==gs.k)b='<div class="card" style="text-align:center"><button class="go" style="width:100%" onclick="chatFromCard()">\uD83D\uDCAC Message '+esc(String(c.name||'').split(' ')[0])+'</button><p class="mut" style="margin:8px 0 0">They have to accept first. Messages cost '+cM()+' pt each.</p></div>';
-  if(!gs&&feat('chat'))b='<div class="card"><p class="mut" style="margin:0">Want to message this person? Log in as a guest with your name and PIN, then tap their bracelet again.</p></div>';
+  /* removed: 'Want to message this person?' prompt on public cards */
   return b+vCardView0(c)};
 async function chatFromCard(){var gs=ld('fb-guest'),other=tappedKey;if(!gs||!other)return;
   try{key=gs.k;wpin=gs.pin;wallet=await rpc('wallet',{k:gs.k,pin_:gs.pin});if(!wallet)throw new Error('Session expired. Log in again.');wmode='open';card=null;
