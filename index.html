@@ -6,6 +6,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <script>if(window.top!==window.self){try{window.top.location=window.self.location.href}catch(e){document.documentElement.style.display="none"}}</script>
+<script>if(/[#?&\/]b[=\/][0-9a-f]{32}|[#?&]s=[A-Za-z0-9]|[#&]f=[0-9a-f]{6}/i.test(location.hash+location.search))document.documentElement.classList.add("xbooting")</script>
+<style>html.xbooting #view,html.xbooting #msg,html.xbooting #xbuildv{visibility:hidden}html.xbooting main::before{content:"";display:block;width:34px;height:34px;margin:28vh auto 0;border:3px solid #E3E0DA;border-top-color:#111;border-radius:50%;animation:xspin .8s linear infinite}@keyframes xspin{to{transform:rotate(360deg)}}</style>
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
 /* view mode: auto | mobile | desktop (saved on this device) */
@@ -1553,7 +1555,7 @@ function clearArm(){armed=null;sv('fb-armed',null)}
 
 async function boot(){
   payCapture();
-  if(cfg){sb=supabase.createClient(cfg.url,cfg.key);try{FX=await rpc('cfg_get')||FX}catch(e){}var s=(await sb.auth.getSession()).data.session;if(s)await loadMe();
+  if(cfg){sb=supabase.createClient(cfg.url,cfg.key);var P0=await Promise.all([rpc('cfg_get').catch(function(){return null}),sb.auth.getSession()]);FX=P0[0]||FX;var s=P0[1].data.session;if(s)await loadMe();
     var fm=String(location.hash||'').match(/[#&]f=([0-9a-f]{6})/i);if(fm){try{history.replaceState(null,'',location.pathname)}catch(e){}await friendLink(fm[1].toUpperCase());return}
     var sn=serialFrom(location.hash||location.search);if(sn){try{history.replaceState(null,'',location.pathname)}catch(e){}await onSerial(sn);return}
     var t=tokenFrom(location.hash||location.search);if(t){try{history.replaceState(null,'',location.pathname)}catch(e){}await onKey(t);return}
@@ -3648,7 +3650,7 @@ var vWallet3=vWallet;vWallet=function(){var h=vWallet3.apply(this,arguments);if(
 /* 3. guest login (no bracelet in hand): username + PIN */
 var vLogin3=vLogin;vLogin=function(){var h=vLogin3.apply(this,arguments);
   return lmode==='guest'?h+'<div class="card"><h2>Show my QR</h2><p class="mut">Friend has no NFC? Show a QR that opens your business card. You need your username and PIN.</p><button class="go" onclick="qrOpen(\'login\')">\uD83D\uDCF1 Show my QR</button></div>':h};
-boot();
+(function(){function done(){document.documentElement.classList.remove('xbooting')}boot().then(done,done);setTimeout(done,10000)})();
 loadCms().then(function(){var ae=document.activeElement;if(!(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)))render()});
 </script>
 
