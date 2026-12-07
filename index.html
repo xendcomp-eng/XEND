@@ -25,6 +25,17 @@ html body #ordm label{font-weight:600;font-size:14px}
 html body #ordm #o_next{position:sticky;bottom:0;z-index:2;min-height:54px !important;box-shadow:0 -12px 16px 4px #FFFFFF}
 html body .xlogin-top{margin:4px 0 10px}html body .xback{min-height:40px;padding:0 16px;border-radius:999px}
 html body .xwa{display:flex;align-items:center;justify-content:center;gap:10px;background:#1FA855 !important;border-color:#1FA855 !important;color:#FFFFFF !important}html body .xwa-l{color:#1E7A43 !important;font-weight:600;font-size:14px}
+/* login pop-up sheet */
+#xsheet{position:fixed;inset:0;z-index:9000;background:rgba(17,17,17,.45);display:flex;align-items:flex-end;justify-content:center;animation:xsfade .18s ease-out}
+#xsheet .xs-card{position:relative;width:100%;max-width:480px;max-height:92dvh;overflow-y:auto;background:#F7F5F1;border-radius:26px 26px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.18);animation:xsup .22s ease-out}
+#xsheet .xs-grab{width:40px;height:5px;border-radius:5px;background:#D6D2CB;margin:0 auto 8px}
+#xsheet .xs-x{position:absolute;top:12px;right:14px;z-index:2;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:0 !important;background:#ECE8E1 !important;color:#111 !important;font-size:14px}
+#xsheet .card{margin:6px 0 10px !important;box-shadow:none !important}
+@media(min-width:700px){#xsheet{align-items:center;padding:20px}#xsheet .xs-card{border-radius:26px}}
+@keyframes xsup{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes xsfade{from{opacity:0}to{opacity:1}}
+html.xsheet-on,html.xsheet-on body{overflow:hidden}
+@media (prefers-reduced-motion:reduce){#xsheet,#xsheet .xs-card{animation:none}}
 </style>
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
@@ -5401,8 +5412,8 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
       '<button type="button" class="go xakgo" onclick="fpFinish()"'+(fp.busy?' disabled':'')+'>'+(fp.busy?'Saving…':'Save new PIN')+'</button>'+
       '<p class="mut xhint" style="text-align:center;margin-top:12px">No email? Check spam, or <button type="button" class="xinl" onclick="fp.step=\'who\';render()">send a new code</button>.</p>'+
       '<button type="button" class="xaklink" onclick="fpClose()">Back to login</button></div>'}
-  var vp=vPublic;vPublic=function(){if(fp&&!wallet)return vForgot();return vp.apply(this,arguments)};
-  window.fpRef=function(){return fp};window.fpForBracelet=function(t){fp={step:'who',who:t,lock:true,masked:'',busy:false};render();window.scrollTo(0,0)};
+  var vp=vPublic;vPublic=function(){if(fp&&!wallet&&!window.__sheetBase)return vForgot();return vp.apply(this,arguments)};
+  window.fpRef=function(){return fp};window.fpForBracelet=function(t){fp={step:'who',who:t,lock:true,masked:'',busy:false};render()};
   var vl=vLogin;vLogin=function(){var h=vl.apply(this,arguments);if(lmode!=='guest')return h;
     return h.replace(/(onclick="guestLogin\(\)">[^<]*<\/button>)/,'$1<button type="button" class="xaklink" style="width:auto" onclick="fpOpen()">Forgot PIN?</button>')};
   /* PIN and security: recovery email */
@@ -5447,13 +5458,13 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
       return '<div class="xlogin-top"><button type="button" class="xback" onclick="xLoginBack()">← Back</button></div>'+vLogin();
     return vp.apply(this,arguments)};
   window.xLoginBack=function(){if(!card&&history.length>1&&location.pathname==='/login'){history.back();return}showLogin=false;render()};
-  var rd=render;render=function(){rd.apply(this,arguments);var on=!!(showLogin&&!wallet&&!me);if(on&&!was){try{window.scrollTo(0,0)}catch(e){}setTimeout(function(){var g=document.getElementById('gname');if(g&&matchMedia('(min-width:700px)').matches)g.focus()},60)}was=on}})();
+  var rd=render;render=function(){rd.apply(this,arguments);var on=!!(showLogin&&!wallet&&!me);if(on&&!was){setTimeout(function(){var g=document.getElementById('gname');if(g&&matchMedia('(min-width:700px)').matches)g.focus()},60)}was=on}})();
 
 /* tapped your own bracelet: Log in asks only for that bracelet's PIN, on a clear screen at the top */
 (function(){
   function isTap(){return !!(card&&/^[0-9a-f]{32}$/.test(String(tappedKey||'')))}
   var xb=xBtn;xBtn=function(id){var b=xBtnList().filter(function(x){return x.id===id})[0];
-    if(b&&(b.a==='login'||b.a==='wallet')&&isTap()&&!wallet){wmode='pin';showLogin=false;render();try{window.scrollTo(0,0)}catch(e){}setTimeout(function(){var i=document.getElementById('pin');if(i)i.focus()},80);return}
+    if(b&&(b.a==='login'||b.a==='wallet')&&isTap()&&!wallet){wmode='pin';showLogin=false;render();setTimeout(function(){var i=document.getElementById('pin');if(i)i.focus()},80);return}
     return xb.apply(this,arguments)};
   window.xPinBack=function(){wmode=null;render()};
   window.xPinOther=function(){wmode=null;lmode='guest';showLogin=true;render()};
@@ -5482,6 +5493,30 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
     return h};
   var vl=vLogin;vLogin=function(){var h=vl.apply(this,arguments);if(lmode!=='guest')return h;
     return h.replace(/(Forgot PIN\?<\/button>)/,'$1'+'</div><div style="margin-top:6px">'+help.replace('class="xaklink xwa-l"','class="xaklink xwa-l" style="width:auto;padding:0"')+'')}})();
+
+/* Log in, PIN and Forgot PIN open as a pop-up sheet over the current page */
+(function(){var pend=null;
+  function mode(){if(wallet||me)return null;var f=window.fpRef&&fpRef();if(f)return 'fp';
+    if(wmode==='pin'&&card&&/^[0-9a-f]{32}$/.test(String(tappedKey||'')))return 'pin';
+    if(showLogin&&!claimTok&&!claimSerial&&actStep!=='code')return 'login';return null}
+  var prev=vPublic;vPublic=function(){var m=mode();if(!m){pend=null;return prev.apply(this,arguments)}
+    var inner=prev.apply(this,arguments).replace(/<div class="xlogin-top">[\s\S]*?<\/div>/,'');
+    var sl=showLogin,wm=wmode;showLogin=false;if(m==='pin')wmode=null;window.__sheetBase=true;
+    var page;try{page=prev.apply(this,arguments)}finally{showLogin=sl;wmode=wm;window.__sheetBase=false}
+    pend=inner;return page};
+  window.xSheetClose=function(){var f=window.fpRef&&fpRef();if(f&&window.fpClose){fpClose();if(!showLogin&&wmode!=='pin')return}
+    showLogin=false;if(wmode==='pin')wmode=null;render()};
+  function place(){var o=document.getElementById('xsheet');
+    if(!pend){if(o)o.remove();document.documentElement.classList.remove('xsheet-on');return}
+    var fresh=!o;if(!o){o=document.createElement('div');o.id='xsheet';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Log in');
+      o.addEventListener('click',function(e){if(e.target===o)xSheetClose()});document.body.appendChild(o)}
+    o.innerHTML='<div class="xs-card"><div class="xs-grab" aria-hidden="true"></div><button type="button" class="xs-x" onclick="xSheetClose()" aria-label="Close">✕</button>'+pend+'</div>';
+    if(mode()==='login'){var cs=o.querySelectorAll('.xs-card > .card');for(var q=1;q<cs.length;q++)cs[q].remove()}
+    document.documentElement.classList.add('xsheet-on');
+    if(fresh){var i=o.querySelector('#pin,#gname,#fp_w,#fp_c');if(i&&matchMedia('(hover:hover)').matches)setTimeout(function(){i.focus()},120)}}
+  var rd=render;render=function(){rd.apply(this,arguments);try{place()}catch(e){}};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.getElementById('xsheet'))xSheetClose()});
+})();
 </script>
 </body>
 </html>
