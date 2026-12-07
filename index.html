@@ -5367,7 +5367,7 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
   var fp=null,rec={v:undefined,busy:false};
   window.fpOpen=function(){var n=(($('gname')||{}).value||'').trim();fp={step:'who',who:n,masked:'',busy:false};render();setTimeout(function(){var i=$('fp_w');if(i&&!i.value)i.focus()},50)};
   window.fpClose=function(){fp=null;render()};
-  window.fpSend=async function(){if(!fp||fp.busy)return;var w=(($('fp_w')||{}).value||fp.who||'').trim();if(!w){toast('Enter your username.',false);return}
+  window.fpSend=async function(){if(!fp||fp.busy)return;var w=fp.lock?fp.who:(($('fp_w')||{}).value||fp.who||'').trim();if(!w){toast('Enter your username.',false);return}
     fp.who=w;fp.busy=true;render();
     try{var r=await sb.functions.invoke('xend-mail',{body:{who:w}});var d=r.data||{};
       if(r.error&&!d.text)throw new Error('Could not send the code. Try again.');
@@ -5385,6 +5385,7 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
       q5Tone(true);toast('PIN changed. You are logged in.',true);render();window.scrollTo(0,0)}
     catch(e){fp.busy=false;toast(e.message,false);render()}};
   function vForgot(){
+    if(fp.step==='who'&&fp.lock)return '<div class="card xact"><div class="xact-top"><span class="xact-ic" aria-hidden="true">?</span><div><h2>Forgot your PIN?</h2><p class="mut">We will email a code to the recovery email of this bracelet’s owner.</p></div></div><button type="button" class="go xakgo" onclick="fpSend()"'+(fp.busy?' disabled':'')+'>'+(fp.busy?'Sending…':'Email me a code')+'</button><button type="button" class="xaklink" onclick="fpClose()">Back</button></div>';
     if(fp.step==='who')return '<div class="card xact"><div class="xact-top"><span class="xact-ic" aria-hidden="true">?</span><div><h2>Forgot your PIN?</h2><p class="mut">We will email a code to your recovery email.</p></div></div>'+
       '<label class="xfl" for="fp_w">Username</label><input id="fp_w" value="'+esc(fp.who)+'" placeholder="e.g. atanga.lahre" autocapitalize="none" autocomplete="username" autocorrect="off" spellcheck="false" onkeydown="if(event.key===\'Enter\')fpSend()">'+
       '<button type="button" class="go xakgo" onclick="fpSend()"'+(fp.busy?' disabled':'')+'>'+(fp.busy?'Sending…':'Email me a code')+'</button><button type="button" class="xaklink" onclick="fpClose()">Back to login</button></div>';
@@ -5396,7 +5397,7 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
       '<p class="mut xhint" style="text-align:center;margin-top:12px">No email? Check spam, or <button type="button" class="xinl" onclick="fp.step=\'who\';render()">send a new code</button>.</p>'+
       '<button type="button" class="xaklink" onclick="fpClose()">Back to login</button></div>'}
   var vp=vPublic;vPublic=function(){if(fp&&!wallet)return vForgot();return vp.apply(this,arguments)};
-  window.fpRef=function(){return fp};
+  window.fpRef=function(){return fp};window.fpForBracelet=function(t){fp={step:'who',who:t,lock:true,masked:'',busy:false};render();window.scrollTo(0,0)};
   var vl=vLogin;vLogin=function(){var h=vl.apply(this,arguments);if(lmode!=='guest')return h;
     return h.replace(/(onclick="guestLogin\(\)">[^<]*<\/button>)/,'$1<button type="button" class="xaklink" style="width:auto" onclick="fpOpen()">Forgot PIN?</button>')};
   /* PIN and security: recovery email */
@@ -5442,6 +5443,25 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
     return vp.apply(this,arguments)};
   window.xLoginBack=function(){if(!card&&history.length>1&&location.pathname==='/login'){history.back();return}showLogin=false;render()};
   var rd=render;render=function(){rd.apply(this,arguments);var on=!!(showLogin&&!wallet&&!me);if(on&&!was){try{window.scrollTo(0,0)}catch(e){}setTimeout(function(){var g=document.getElementById('gname');if(g&&matchMedia('(min-width:700px)').matches)g.focus()},60)}was=on}})();
+
+/* tapped your own bracelet: Log in asks only for that bracelet's PIN, on a clear screen at the top */
+(function(){
+  function isTap(){return !!(card&&/^[0-9a-f]{32}$/.test(String(tappedKey||'')))}
+  var xb=xBtn;xBtn=function(id){var b=xBtnList().filter(function(x){return x.id===id})[0];
+    if(b&&(b.a==='login'||b.a==='wallet')&&isTap()&&!wallet){wmode='pin';showLogin=false;render();try{window.scrollTo(0,0)}catch(e){}setTimeout(function(){var i=document.getElementById('pin');if(i)i.focus()},80);return}
+    return xb.apply(this,arguments)};
+  window.xPinBack=function(){wmode=null;render()};
+  window.xPinOther=function(){wmode=null;lmode='guest';showLogin=true;render()};
+  var vp=vPublic;vPublic=function(){
+    if(wmode==='pin'&&isTap()&&!wallet&&!(window.fpRef&&fpRef())){var first=String(card.name||'').split(' ')[0];
+      return '<div class="xlogin-top"><button type="button" class="xback" onclick="xPinBack()">← Back</button></div>'+
+        '<div class="card xact"><div class="xact-top"><span class="xact-ic" aria-hidden="true">'+esc((first||'X').charAt(0).toUpperCase())+'</span><div><h2>Welcome back'+(first?', '+esc(first):'')+'</h2><p class="mut">Is this your bracelet? Enter your PIN to open your account.</p></div></div>'+
+        '<label class="xfl" for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="Your PIN" onkeydown="if(event.key===\'Enter\')openWallet()">'+
+        '<button type="button" class="go xakgo" onclick="openWallet()">Open my account</button>'+
+        '<button type="button" class="xaklink" onclick="fpForBracelet(tappedKey)">Forgot PIN?</button>'+
+        '<button type="button" class="xaklink" onclick="xPinOther()">Not your bracelet? Log in with a username</button></div>'}
+    return vp.apply(this,arguments)};
+})();
 </script>
 </body>
 </html>
