@@ -10,7 +10,8 @@
 <script>
 /* view mode: auto | mobile | desktop (saved on this device) */
 (function(){var K='xv-view',D=document.documentElement;
-function get(){try{var v=localStorage.getItem(K);return v==='mobile'||v==='desktop'?v:'auto'}catch(e){return 'auto'}}
+try{localStorage.removeItem(K)}catch(e){}
+function get(){return 'auto'}
 function eff(p){return p==='auto'?(window.innerWidth>=900?'desktop':'mobile'):p}
 window.xvApply=function(p){p=p||get();
   var vp=document.getElementById('vp');
@@ -3555,7 +3556,7 @@ var vLogin3=vLogin;vLogin=function(){var h=vLogin3.apply(this,arguments);
 boot();
 loadCms().then(function(){var ae=document.activeElement;if(!(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)))render()});
 </script>
-<button id="vmode" type="button" onclick="xvCycle()" aria-label="Switch between auto, mobile and desktop view"></button>
+
 <script>window.xvApply&&window.xvApply()</script>
 <script>
 /* detect the phone and the real visible screen, then keep the page inside it */
