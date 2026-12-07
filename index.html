@@ -8,6 +8,20 @@
 <script>if(window.top!==window.self){try{window.top.location=window.self.location.href}catch(e){document.documentElement.style.display="none"}}</script>
 <script>try{var xp=sessionStorage.getItem("xp");if(xp){sessionStorage.removeItem("xp");if(/^\/[A-Za-z0-9._\/-]{1,80}$/.test(xp))history.replaceState(null,"",xp+location.search+location.hash)}}catch(e){}if(/[#?&\/]b[=\/][0-9a-f]{32}|[#?&]s=[A-Za-z0-9]|[#&]f=[0-9a-f]{6}/i.test(location.hash+location.search)||/^\/[A-Za-z0-9._-]{1,60}\/[a-z0-9]{8}\/?$/.test(location.pathname))document.documentElement.classList.add("xbooting")</script>
 <style>html.xbooting #view,html.xbooting #msg,html.xbooting #xbuildv,html.xbooting header .hin,html.xbooting .xlbar{visibility:hidden}html.xbooting main::before{content:"";display:block;width:34px;height:34px;margin:28vh auto 0;border:3px solid #E3E0DA;border-top-color:#111;border-radius:50%;animation:xspin .8s linear infinite}@keyframes xspin{to{transform:rotate(360deg)}}html body .xml-url{font-family:'Space Grotesk',monospace;font-weight:600;background:#F2F0EC;border-radius:12px;padding:12px 14px;margin:10px 0 12px;word-break:break-all}
+/* pre-order: clean bottom sheet */
+html body #ordm{position:fixed;inset:0;background:rgba(17,17,17,.45) !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;display:flex !important;align-items:flex-end !important;justify-content:center !important;padding:0 !important}
+html body #ordm .card{width:100% !important;max-width:480px !important;max-height:92dvh !important;overflow-y:auto !important;margin:0 !important;border-radius:26px 26px 0 0 !important;padding:0 20px calc(18px + env(safe-area-inset-bottom)) !important;box-shadow:0 -10px 40px rgba(0,0,0,.18) !important;border:0 !important;background:#FFFFFF !important}
+@media(min-width:700px){html body #ordm{align-items:center !important;padding:20px !important}html body #ordm .card{border-radius:26px !important}}
+html body #ordm .card>.row.sp:first-child{position:sticky;top:0;z-index:3;background:#FFFFFF;padding:16px 0 10px;margin:0 !important}
+html body #ordm .card>.row.sp:first-child h2{font-size:1.25rem}
+html body #ordm .card>.row.sp:first-child button{width:38px;height:38px;min-height:0;padding:0;border-radius:50%;border:0 !important;background:#F2F0EC !important;color:#111 !important;font-size:15px}
+html body #ordm #o_img{border:0 !important;background:#F2F0EC;border-radius:18px !important;width:100% !important;height:min(34dvh,300px) !important;aspect-ratio:auto !important;object-fit:contain !important;margin:2px 0 0 !important}
+html body #ordm .xsw{display:flex !important;flex-wrap:nowrap !important;gap:10px !important;overflow-x:auto;padding:8px 8px 12px !important;margin:0 -8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html body #ordm .xsw::-webkit-scrollbar{display:none}
+html body #ordm .xsw button{flex:0 0 30px !important;width:30px !important;height:30px !important;min-width:0 !important;min-height:0 !important;max-height:30px !important;padding:0 !important;margin:0 !important;border-radius:50% !important;aspect-ratio:1/1;border:0 !important;-webkit-appearance:none;appearance:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14) !important;transition:box-shadow .15s}
+html body #ordm .xsw button.sel{box-shadow:inset 0 0 0 1px rgba(0,0,0,.14),0 0 0 3px #FFFFFF,0 0 0 5px #111111 !important}
+html body #ordm label{font-weight:600;font-size:14px}
+html body #ordm #o_next{position:sticky;bottom:0;z-index:2;min-height:54px !important;box-shadow:0 -12px 16px 4px #FFFFFF}
 </style>
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
