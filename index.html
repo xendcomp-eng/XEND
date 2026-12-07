@@ -1428,6 +1428,25 @@ html body .xlbar span{font-size:12px;color:#5B5B5B}
 html body .xlbar b{font-family:'Space Grotesk',sans-serif;font-size:1.2rem}
 html body .xlbar button{flex:1;min-height:48px}
 @media (min-width:900px){html body .xlbar{display:none}html body .xlfoot{margin-bottom:24px}}
+/* activation and first PIN */
+html body .xact{padding:22px}
+html body .xact-top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+html body .xact-top h2{margin:0;font-size:1.35rem}
+html body .xact-top p{margin:2px 0 0}
+html body .xact-ic,html body .xact-ok{width:46px;height:46px;flex:none;border-radius:50%;background:#111111;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px}
+html body .xact-ok{background:#1E6B3A}
+html body .xfl{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+html body .xact input{width:100%;min-height:50px;font-size:17px}
+html body .xkey{display:flex;gap:8px}
+html body .xkey input{flex:1;font-family:'Space Grotesk',monospace;letter-spacing:1.5px;text-transform:uppercase}
+html body .xkey button{flex:none;min-width:84px}
+html body .xhint{font-size:13px;margin:6px 0 0}
+html body .xakgo{width:100%;min-height:54px;margin-top:18px;font-size:1.05rem}
+html body .xaklink{width:100%;border:none !important;background:transparent !important;color:#5B5B5B;margin-top:6px}
+html body .xakuser{display:flex;flex-direction:column;gap:2px;background:#F2F0EC;border-radius:16px;padding:14px 16px;margin-bottom:16px}
+html body .xakuser b{font-family:'Space Grotesk',sans-serif;font-size:1.25rem}
+html body .xakuser span{font-size:13px}
+html body .xakh{margin:4px 0 4px;font-size:1.1rem}
 </style>
 </head>
 <body>
@@ -2384,8 +2403,8 @@ async function keyCsv(){try{var K=await keyUnused();if(!K.length){say('No unused
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([['activation_key'].concat(K).join('\r\n')],{type:'text/csv'}));a.download='xend-activation-keys.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);say(K.length+' keys exported.',true)}catch(e){say(e.message,false)}render()}
 async function keySheet(){var w=window.open('','_blank');try{var K=await keyUnused();if(!K.length){if(w)w.close();say('No unused keys.',false);return render()}keyPrint(K,w)}catch(e){if(w)w.close();say(e.message,false);render()}}
 function keyPrint(K,w){w=w||window.open('','_blank');if(!w){say('Allow pop-ups to print the keys.',false);return render()}
-  var c=K.map(function(k){return '<div class="k"><div class="b">XEND</div><div class="t">Activation key</div><div class="c">'+esc(k)+'</div><div class="h">Tap your bracelet on your phone, then enter this key. One key activates one bracelet.</div></div>'}).join('');
-  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>XEND activation keys</title><style>body{font-family:system-ui,Arial,sans-serif;margin:10mm;color:#111}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}.k{border:1px dashed #999;border-radius:3mm;padding:4mm;text-align:center;break-inside:avoid}.b{font-weight:900;letter-spacing:2px}.t{font-size:9pt;color:#555;margin-top:1mm}.c{font-size:15pt;font-weight:800;letter-spacing:1px;margin:2mm 0;font-family:ui-monospace,Menlo,monospace}.h{font-size:7.5pt;color:#555}@media print{body{margin:6mm}}</style></head><body><div class="g">'+c+'</div><script>setTimeout(function(){print()},300)<\/script></body></html>');w.document.close()}
+  var c=K.map(function(k){return '<div class="k"><div class="b">XEND</div><div class="t">Activation key</div><div class="c">'+esc(k)+'</div><div class="q">'+(window.xQrSvg?xQrSvg(k):'')+'</div><div class="h">Tap your bracelet on your phone, enter or scan this key, then your name. Starting PIN: 0000.</div></div>'}).join('');
+  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>XEND activation keys</title><style>body{font-family:system-ui,Arial,sans-serif;margin:10mm;color:#111}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}.k{border:1px dashed #999;border-radius:3mm;padding:4mm;text-align:center;break-inside:avoid}.b{font-weight:900;letter-spacing:2px}.t{font-size:9pt;color:#555;margin-top:1mm}.c{font-size:15pt;font-weight:800;letter-spacing:1px;margin:2mm 0;font-family:ui-monospace,Menlo,monospace}.h{font-size:7.5pt;color:#555}.q svg{width:22mm;height:22mm;margin:1mm auto;display:block}@media print{body{margin:6mm}}</style></head><body><div class="g">'+c+'</div><script>setTimeout(function(){print()},300)<\/script></body></html>');w.document.close()}
 function dlCsv(list,name){var rows=['code,link'].concat(list.map(function(x){return x.code+','+base()+'#b='+x.token}));
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\r\n')],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}
 async function blankCsv(){try{var L=await rpc('blank_list',{eid:null,only_unclaimed:true});if(!L||!L.length){say('No unclaimed bracelets in stock.',false);return render()}dlCsv(L,'unclaimed-bracelets.csv');say(L.length+' bracelets exported.',true)}catch(e){say(e.message,false)}render()}
@@ -4940,6 +4959,104 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
     h+='<footer class="xlfoot"><div><b>Wear your signal.</b><span id="xfoot" onclick="xFoot()">© 2026 Xend Technologies · Ghana</span></div><div class="xlfb"><button type="button" onclick="xBtn(\'l_act\')">Activate a bracelet</button>'+(p&&xStat(p)!=='sold_out'?'<button type="button" class="go" onclick="ordOpen(\''+esc(p.id)+'\')">Pre-order now</button>':'')+'</div></footer>';
     if(p&&xStat(p)!=='sold_out')h+='<div class="xlbar"><div><span>'+esc(p.tier_name?'XEND '+p.tier_name:p.title)+'</span><b>'+money(priceOf(p))+'</b></div><button type="button" class="go" onclick="ordOpen(\''+esc(p.id)+'\')">Pre-order now</button></div>';
     return h};
+})();
+
+/* ===== One activation process (Dec 2026): bracelet + key + name -> card on PIN 0000 -> must pick own PIN ===== */
+(function(){
+  var akKey='',akName='',akBusy=false,akUser=null;
+  function fmtKey(v){v=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.indexOf('XK')===0){var r=v.slice(2,10);return 'XK'+(r?'-'+r.slice(0,4):'')+(r.length>4?'-'+r.slice(4,8):'')}return v}
+  window.akFmt=function(el){var f=fmtKey(el.value);if(f!==el.value)el.value=f;akKey=f};
+  window.akScan=function(){akName=(($('ak_n')||{}).value||akName);q5Scan('Scan the QR on your key card',function(t){var m=String(t||'').toUpperCase().match(/XK-?[A-Z0-9]{4}-?[A-Z0-9]{4}/);if(!m){toast('That QR is not an XEND key. Type the key instead.',false);return}akKey=fmtKey(m[0]);q5Tone(true);render();setTimeout(function(){var n=$('ak_n');if(n&&!n.value)n.focus()},50)})};
+  window.akCancel=function(){claimTok=null;claimSerial=null;clmFor=null;akKey='';akName='';render()};
+  window.akGo=async function(){if(akBusy)return;akKey=fmtKey((($('ak_k')||{}).value||'').trim());akName=((($('ak_n')||{}).value)||'').trim();
+    if(!akKey){toast('Enter the activation key from the card in your box.',false);return}
+    if(akName.length<2){toast('Enter your name.',false);return}
+    akBusy=true;render();
+    try{var r=await rpc('key_activate',{p_k:claimTok||null,p_s:claimSerial||null,p_key:akKey,p_name:akName});
+      if(!r||!r.ok){akBusy=false;toast((r&&r.text)||'Could not activate. Try again.',false);render();return}
+      key=r.token;wpin='0000';akUser=r.username||null;
+      wallet=await rpc('wallet',{k:key,pin_:wpin});wmode='open';sv('fb-guest',{k:key,pin:wpin});
+      claimTok=null;claimSerial=null;clmFor=null;akKey='';akName='';akBusy=false;try{gSec=''}catch(e){}
+      q5Tone(true);render();try{window.scrollTo(0,0)}catch(e){}}
+    catch(e){akBusy=false;toast(e.message,false);render()}};
+  vClaim=function(){
+    var ref=claimTok||claimSerial;if(clmFor!==ref){clmFor=ref;akKey='';akName='';akBusy=false}
+    return '<div class="card xact"><div class="xact-top"><span class="xact-ic" aria-hidden="true">X</span><div><h2>Activate your bracelet</h2><p class="mut">Bracelet '+esc(claimCode||'')+'</p></div></div>'+
+      '<label class="xfl" for="ak_k">Activation key</label><div class="xkey"><input id="ak_k" value="'+esc(akKey)+'" placeholder="XK-XXXX-XXXX" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" oninput="akFmt(this)" onkeydown="if(event.key===\'Enter\'){var n=$(\'ak_n\');if(n)n.focus()}"><button type="button" onclick="akScan()">Scan</button></div>'+
+      '<p class="mut xhint">It’s on the card inside your box. Tap Scan to read its QR code.</p>'+
+      '<label class="xfl" for="ak_n">Your name</label><input id="ak_n" value="'+esc(akName)+'" placeholder="Shown on your card" autocomplete="name" maxlength="60" onkeydown="if(event.key===\'Enter\')akGo()">'+
+      '<button type="button" class="go xakgo" onclick="akGo()"'+(akBusy?' disabled':'')+'>'+(akBusy?'Activating…':'Activate')+'</button>'+
+      '<button type="button" class="xaklink" onclick="akCancel()">Cancel</button></div>'};
+
+  /* first open after activation (or any login on 0000): pick your own PIN before anything else */
+  window.akPin=async function(){var a=(($('ak_p1')||{}).value||'').trim(),b=(($('ak_p2')||{}).value||'').trim();
+    if(!/^[0-9]{4,6}$/.test(a)){toast('Your PIN must be 4 to 6 digits.',false);return}
+    if(a!==b){toast('The two PINs do not match.',false);return}
+    try{var r=await rpc('change_pin',{k:key,pin_:wpin,new_:a});if(!r.ok){toast(r.text,false);return}
+      wpin=a;sv('fb-guest',{k:key,pin:a});wallet=await rpc('wallet',{k:key,pin_:a});q5Tone(true);toast('PIN saved. Your account is ready.',true);render()}
+    catch(e){toast(e.message,false)}};
+  var walA=vWallet;
+  vWallet=function(){
+    if(wallet&&wallet.pin_temp&&!mwMode){var first=String(wallet.name||'').split(' ')[0];
+      return '<div class="card xact"><div class="xact-top"><span class="xact-ok" aria-hidden="true">✓</span><div><h2>'+(akUser?'Your bracelet is active':'Welcome back')+(first?', '+esc(first):'')+'</h2><p class="mut">'+(akUser?'Your card is ready to share.':'You are still on the starting PIN.')+'</p></div></div>'+
+        (akUser?'<div class="xakuser"><span class="mut">Your username</span><b>'+esc(akUser)+'</b><span class="mut">Use it with your PIN to log in without the bracelet.</span></div>':'')+
+        '<h3 class="xakh">Choose your own PIN</h3><p class="mut" style="margin:0 0 10px">Your starting PIN is 0000. Pick a new 4 to 6 digit PIN that only you know.</p>'+
+        '<label class="xfl" for="ak_p1">New PIN</label><input id="ak_p1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="4 to 6 digits">'+
+        '<label class="xfl" for="ak_p2">Repeat new PIN</label><input id="ak_p2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Same PIN again" onkeydown="if(event.key===\'Enter\')akPin()">'+
+        '<button type="button" class="go xakgo" onclick="akPin()">Save PIN</button><button type="button" class="xaklink" onclick="guestOut()">Log out</button></div>'}
+    return walA.apply(this,arguments)};
+
+  /* online payment: the key comes in the box */
+  var bid0=bidBox;
+  bidBox=function(d){if(d&&d.buyer_id)return bid0.apply(this,arguments);
+    return '<div class="card" style="margin-top:10px"><b>Your activation key is inside the package.</b><p class="mut" style="margin:6px 0 0">When your bracelet arrives, tap it on your phone and enter the key from the card in the box.</p></div>'};
+
+  /* admin: old buyer codes and no-code cards are retired */
+  vBuyers=function(){return ''};
+  var cards0=vCards;
+  vCards=function(){var h=cards0.apply(this,arguments);
+    h=h.replace(/<div class="card"><h2>New card<\/h2>[\s\S]*?Create &amp; write tag<\/button><\/div><\/div>/,'');
+    return h.replace('<div class="card"><h2>Blank bracelets</h2>',vBulk()+'<div class="card"><h2>Blank bracelets</h2>')};
+
+  /* key cards carry a QR so buyers can scan instead of typing */
+  window.xQrSvg=function(t){try{if(!window.qrcode)return '';var q=qrcode(0,'M');q.addData(String(t));q.make();return q.createSvgTag(3,0)}catch(e){return ''}};
+
+  /* ---- bulk activation for an event: tap bracelets one after another ---- */
+  var bk=null,bkCtl=null;
+  window.vBulk=function(){
+    if(!bk)return '<div class="card"><h2>Activate for an event</h2><p class="mut">For tour and festival clients. Pick the event, paste the guest names (one per line), then tap each bracelet in turn. Each one uses a key from the pool and starts on PIN 0000.</p>'+
+      '<select id="bk_e" style="width:100%;margin-bottom:10px">'+evOpts('')+'</select><textarea id="bk_n" rows="5" style="width:100%" placeholder="One guest name per line"></textarea>'+
+      '<div class="row" style="margin-top:10px"><button class="go" onclick="bkStart()">Start</button></div></div>';
+    if(bk.i>=bk.names.length){var ok=bk.out.filter(function(x){return x.ok}).length;
+      return '<div class="card"><h2>Event activation done</h2><p class="mut">'+ok+' of '+bk.out.length+' bracelets activated.</p><div style="overflow-x:auto"><table>'+bk.out.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td>'+(x.ok?esc(x.username):'<span class="mut">'+esc(x.text)+'</span>')+'</td><td>'+(x.ok?'PIN 0000':'')+'</td></tr>'}).join('')+'</table></div>'+
+        '<div class="row" style="margin-top:10px"><button class="go" onclick="bkPrint()">Print guest sheet</button><button onclick="bkStop()">Close</button></div></div>'}
+    var nm=bk.names[bk.i];
+    return '<div class="card"><div class="row sp"><h2 style="margin:0">Activating '+(bk.i+1)+' of '+bk.names.length+'</h2><button onclick="bkStop()">Stop</button></div>'+
+      '<div class="bal" style="font-size:1.5rem;margin:10px 0 4px">'+esc(nm)+'</div><p class="mut">'+(HAS?'Hold this guest’s bracelet to the back of the phone.':'This browser cannot read bracelets. Type the code printed on the bracelet.')+'</p>'+
+      '<div class="row"><input id="bk_c" placeholder="Or type the bracelet code" autocapitalize="characters" style="flex:1;min-width:180px"><button onclick="bkCode()">Use code</button><button onclick="bkSkip()">Skip</button></div>'+
+      (bk.busy?'<p class="mut">Working…</p>':'')+'</div>'};
+  window.bkStart=function(){var L=((($('bk_n')||{}).value)||'').split(/\r?\n/).map(function(s){return s.trim()}).filter(function(s){return s.length>=2});
+    if(!L.length){toast('Paste at least one guest name.',false);return}
+    bk={eid:($('bk_e')||{}).value||null,names:L,i:0,out:[],busy:false};render();bkListen()};
+  window.bkStop=function(){if(bkCtl){try{bkCtl.abort()}catch(e){}bkCtl=null}bk=null;render()};
+  window.bkSkip=function(){if(!bk)return;bk.out.push({name:bk.names[bk.i],ok:false,text:'Skipped'});bk.i++;render();if(bk.i<bk.names.length)bkListen();else if(bkCtl){try{bkCtl.abort()}catch(e){}bkCtl=null}};
+  async function bkUse(a){if(!bk||bk.busy)return;bk.busy=true;render();var nm=bk.names[bk.i];
+    try{var r=await rpc('bulk_claim',{p_k:a.k||null,p_s:a.s||null,p_name:nm,p_eid:bk.eid||null});
+      if(r&&r.ok){bk.out.push({name:nm,ok:true,username:r.username});bk.i++;q5Tone(true)}else{q5Tone(false);toast((r&&r.text)||'Could not activate that bracelet.',false)}}
+    catch(e){toast(e.message,false)}
+    if(bk){bk.busy=false;render();if(bk.i<bk.names.length)bkListen();else if(bkCtl){try{bkCtl.abort()}catch(e){}bkCtl=null}}}
+  window.bkCode=async function(){var c=((($('bk_c')||{}).value)||'').trim();if(!c)return;
+    try{var b=await rpc('blank_by_code',{c:c});if(b&&b.token){bkUse({k:b.token});return}}catch(e){}
+    bkUse({s:c})};
+  async function bkListen(){if(!HAS||!bk)return;if(bkCtl)return;try{if(scanCtl){scanCtl.abort();scanCtl=null;nfcOn=false}}catch(e){}
+    var ctl=bkCtl=new AbortController();
+    try{var r=new NDEFReader();await r.scan({signal:ctl.signal});
+      r.onreading=function(e){var t='';(e.message.records||[]).forEach(function(x){if(x.recordType==='url'||x.recordType==='text'){try{t+=new TextDecoder(x.encoding||'utf-8').decode(x.data)+' '}catch(z){}}});
+        var k=tokenFrom(t),s=k?null:serialFrom(t);if(!k&&!s){toast('That tag is not an XEND bracelet.',false);return}bkUse(k?{k:k}:{s:s})}}
+    catch(e){if(bkCtl===ctl)bkCtl=null}}
+  window.bkPrint=function(){if(!bk)return;var w=window.open('','_blank');if(!w){toast('Allow pop-ups to print the sheet.',false);return}
+    var rows=bk.out.filter(function(x){return x.ok}).map(function(x){return '<tr><td>'+esc(x.name)+'</td><td><b>'+esc(x.username)+'</b></td><td>0000</td></tr>'}).join('');
+    w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>XEND guests</title><style>body{font-family:system-ui,Arial,sans-serif;margin:12mm;color:#111}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}h1{font-size:18pt}</style></head><body><h1>XEND guest logins</h1><p>Every guest starts on PIN 0000 and must choose their own PIN the first time they log in.</p><table><tr><th>Guest</th><th>Username</th><th>Starting PIN</th></tr>'+rows+'</table><script>setTimeout(function(){print()},300)<\/script></body></html>');w.document.close()};
 })();
 </script>
 </body>
