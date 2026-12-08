@@ -49,6 +49,31 @@ html body .xbt-res{background:#F2F0EC;border-radius:16px;padding:14px 16px;margi
 #xsave .xsv-d{min-height:40px;padding:0 14px;border-radius:999px;background:transparent !important;border:1px solid #444 !important;color:#FFFFFF !important}
 #xsave .xsv-s{min-height:40px;padding:0 20px;border-radius:999px;background:#FFFFFF !important;color:#111111 !important;border:0 !important;font-weight:700}
 html.xsave-on main{padding-bottom:90px}
+/* congratulations pop-up */
+#xparty{position:fixed;inset:0;z-index:11000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(17,17,17,.35);animation:xpfade .2s ease-out}
+#xparty canvas{position:absolute;inset:0;pointer-events:none}
+#xparty .xp-card{position:relative;width:100%;max-width:360px;background:#FFFFFF;border-radius:28px;padding:28px 22px 22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.25);animation:xppop .45s cubic-bezier(.2,1.4,.4,1)}
+#xparty .xp-emoji{font-size:54px;line-height:1;margin-bottom:8px;animation:xpwig 1.2s ease-in-out .3s 2}
+#xparty h2{margin:0 0 8px;font-size:1.55rem}
+#xparty p{margin:0 0 18px;color:#4A4A4A;font-size:16px;line-height:1.5}
+#xparty .go{width:100%;min-height:52px}
+#xparty.out{opacity:0;transition:opacity .3s}
+@keyframes xppop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes xpwig{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg) scale(1.1)}75%{transform:rotate(14deg) scale(1.1)}}
+@keyframes xpfade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#xparty .xp-card,#xparty .xp-emoji{animation:none}}
+/* upgrade sheet */
+#xup{position:fixed;inset:0;z-index:9100;background:rgba(17,17,17,.45);display:flex;align-items:flex-end;justify-content:center;animation:xsfade .18s ease-out}
+#xup .xs-card{position:relative;width:100%;max-width:480px;max-height:92dvh;overflow-y:auto;background:#F7F5F1;border-radius:26px 26px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.18);animation:xsup .22s ease-out}
+#xup .xs-grab{width:40px;height:5px;border-radius:5px;background:#D6D2CB;margin:0 auto 8px}
+#xup .xs-x{position:absolute;top:12px;right:14px;z-index:2;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:0 !important;background:#ECE8E1 !important;color:#111 !important;font-size:14px}
+#xup .card{margin:6px 0 4px !important;box-shadow:none !important}
+@media(min-width:700px){#xup{align-items:center;padding:20px}#xup .xs-card{border-radius:26px}}
+#xup .xup-badge{display:inline-block;background:#111;color:#E8B931;font-weight:800;letter-spacing:1.5px;font-size:12px;border-radius:999px;padding:6px 12px}
+#xup .xup-price{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:2rem;margin:4px 0 12px}
+#xup .xup-price span{font-size:14px;font-weight:500;color:#5B5B5B}
+#xup .xup-list{display:grid;gap:6px;margin:0 0 16px;font-size:15px}
+#xup .xup-card{width:100%;margin-top:10px;background:#FFFFFF !important;color:#111 !important;border:1px solid #DDD8D0 !important}
 </style>
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
@@ -2732,7 +2757,7 @@ async function ordSubmit(){if(xbusy||!ordP)return;
   xbusy=false}
 /* coming back from the payment page (or reopening within 30 minutes): ask the server what happened */
 function payCapture(){
-  try{var q=new URLSearchParams(location.search),r=q.get('reference')||q.get('trxref');if(r&&/^x[pd][0-9a-f]{18}$/.test(r)){payRef=r;history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
+  try{var q=new URLSearchParams(location.search),r=q.get('reference')||q.get('trxref');if(r&&/^x[pdu][0-9a-f]{18}$/.test(r)){payRef=r;history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
   if(!payRef){var s=ld('xc-payref');if(s&&s.ref&&Date.now()-s.t<1800000)payRef=s.ref}
   if(payRef)setTimeout(payResolve,700)}
 async function payResolve(){var ref=payRef;if(!ref)return;payRef=null;
@@ -5692,6 +5717,78 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
       else{showLogin=false;try{history.replaceState(null,'','/')}catch(e){}try{window.xDraftClear&&xDraftClear()}catch(e){}say('Welcome, '+me.name+'.',true);try{window.scrollTo(0,0)}catch(e){}}}
     catch(e){say(/invalid|credentials/i.test(e.message||'')?'Wrong email or password.':(e.message||'Could not log in.'),false)}
     render()};
+})();
+
+/* ===== Congratulations confetti after a successful activation ===== */
+(function(){
+  window.xCelebrate=function(name){
+    var calm=false;try{calm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+    var o=document.createElement('div');o.id='xparty';o.setAttribute('role','status');o.setAttribute('aria-live','polite');
+    var first=String(name||'').split(' ')[0],O=arguments[1]||{};
+    o.innerHTML='<canvas aria-hidden="true"></canvas><div class="xp-card"><div class="xp-emoji" aria-hidden="true">'+(O.emoji||'🎉')+'</div><h2>'+(O.title||('Congratulations'+(first?', '+esc(first):'')+'!'))+'</h2><p>'+(O.body||'Your XEND bracelet is live.<br>Tap it on any phone to share your card.')+'</p><button type="button" class="go" onclick="xPartyEnd()">Let’s go</button></div>';
+    document.body.appendChild(o);
+    try{if(navigator.vibrate)navigator.vibrate([60,40,90])}catch(e){}
+    var cv=o.querySelector('canvas'),cx=cv.getContext('2d'),W,H,dpr=Math.min(window.devicePixelRatio||1,2);
+    function size(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';cx.setTransform(dpr,0,0,dpr,0,0)}size();
+    var C=['#111111','#E8B931','#D62030','#1F52E0','#1FA855','#F26B1D','#4E1A9A','#FFFFFF'],P=[],t0=performance.now();
+    function burst(x,y,n,spread){for(var i=0;i<n;i++){var a=-Math.PI/2+(Math.random()-.5)*spread,v=7+Math.random()*9;
+      P.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:6+Math.random()*7,h:8+Math.random()*10,r:Math.random()*6,vr:(Math.random()-.5)*.35,c:C[i%C.length],s:Math.random()<.25})}}
+    if(!calm){burst(W*0.15,H*0.95,70,1.2);burst(W*0.85,H*0.95,70,1.2);setTimeout(function(){burst(W/2,H*0.6,90,2.6)},280)}
+    var alive=true;
+    function tick(now){if(!alive)return;cx.clearRect(0,0,W,H);
+      for(var i=P.length-1;i>=0;i--){var p=P[i];p.vy+=0.2;p.vx*=0.99;p.vy*=0.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+        if(p.y>H+40){P.splice(i,1);continue}
+        cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;
+        if(p.s){cx.beginPath();cx.arc(0,0,p.w/2,0,Math.PI*2);cx.fill()}else{cx.scale(1,Math.cos(now/180+p.r));cx.fillRect(-p.w/2,-p.h/2,p.w,p.h)}
+        if(p.c==='#FFFFFF'){cx.strokeStyle='rgba(0,0,0,.12)';cx.lineWidth=1;cx.strokeRect(-p.w/2,-p.h/2,p.w,p.h)}cx.restore()}
+      if(P.length||now-t0<600)requestAnimationFrame(tick)}
+    requestAnimationFrame(tick);
+    var tm=setTimeout(function(){xPartyEnd()},4200);
+    window.xPartyEnd=function(){clearTimeout(tm);var e=document.getElementById('xparty');if(!e)return;e.classList.add('out');setTimeout(function(){alive=false;if(e.parentNode)e.parentNode.removeChild(e)},350)};
+  };
+  /* fire it when a bracelet is activated */
+  var g=akGo;akGo=async function(){var had=!!wallet;var r=await g.apply(this,arguments);
+    if(!had&&wallet&&wallet.pin_temp){try{xCelebrate(wallet.name)}catch(e){}}return r};
+})();
+
+/* ===== Upgrade to Pro 1: pay directly (MoMo or card); the server upgrades the moment Paystack confirms ===== */
+(function(){
+  function fee(){return wallet&&wallet.upgrade_fee}
+  function feats(){try{return PLANS.pro.feats}catch(e){return ['Unlimited social media buttons','Custom buttons','Card activity','Priority support']}}
+  function close(){var o=document.getElementById('xup');if(o)o.remove();document.documentElement.classList.remove('xsheet-on')}
+  window.xUpClose=close;
+  planUpgrade=async function(){var f=fee();if(!f||!key||!wallet)return;if(planKey(wallet.plan)==='pro'){toast('You are already on XEND Pro 1.',true);return}
+    try{var p=document.getElementById('pop');if(p&&p.dataset.up){delete p.dataset.up;p.innerHTML=''}}catch(e){}
+    var bal=(mw&&mw.balance!=null)?Number(mw.balance):0;
+    var o=document.getElementById('xup');if(!o){o=document.createElement('div');o.id='xup';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Upgrade to XEND Pro 1');o.addEventListener('click',function(e){if(e.target===o)close()});document.body.appendChild(o)}
+    o.innerHTML='<div class="xs-card"><div class="xs-grab" aria-hidden="true"></div><button type="button" class="xs-x" onclick="xUpClose()" aria-label="Close">✕</button>'+
+      '<div class="card xact"><div class="xup-badge">XEND PRO 1</div><h2 style="margin:6px 0 4px">Unlock everything</h2><div class="xup-price">'+esc(mny(f))+'<span> one-time</span></div>'+
+      '<div class="xup-list">'+feats().map(function(x){return '<div>✓ '+esc(x)+'</div>'}).join('')+'</div>'+
+      '<button type="button" class="go xakgo" id="xup_momo" onclick="xUpPay(\'momo\')">Pay with Mobile Money</button>'+
+      '<button type="button" class="xakgo xup-card" id="xup_card" onclick="xUpPay(\'card\')">Pay with card</button>'+
+      (bal>=f?'<button type="button" class="xaklink" onclick="xUpClose();upPayWallet()">Use my XEND wallet ('+esc(mny(bal))+')</button>':'')+
+      '<p class="mut xhint" style="text-align:center;margin-top:10px">Secure payment by Paystack. You move to Pro 1 the moment the payment is confirmed.</p></div></div>';
+    document.documentElement.classList.add('xsheet-on')};
+  window.xUpPay=async function(method){var b=document.getElementById(method==='card'?'xup_card':'xup_momo');var b0=b?b.textContent:'';
+    document.querySelectorAll('#xup button').forEach(function(x){x.disabled=true});if(b)b.textContent='Opening secure payment…';
+    try{var r=await payCall({action:'upgrade',k:key,pin:wpin,method:method});sv('xc-payref',{ref:r.reference,t:Date.now(),kind:'upgrade'});location.assign(r.url)}
+    catch(e){document.querySelectorAll('#xup button').forEach(function(x){x.disabled=false});if(b)b.textContent=b0;toast(e.message,false)}};
+  planUpgradeBtn=function(){var f=fee();return f?'<button class="go" style="width:100%;margin-top:8px" onclick="planUpgrade()">Upgrade to XEND Pro 1 · '+esc(mny(f))+'</button><p class="mut" style="margin:6px 0 0">Pay with Mobile Money or card. Unlocks straight away.</p>':'<p class="mut" style="margin:8px 0 0">Ask the team about upgrading.</p>'};
+  /* coming back from Paystack */
+  var pr=payResolve;payResolve=async function(){var ref=payRef;if(!ref||ref.indexOf('xu')!==0)return pr.apply(this,arguments);payRef=null;
+    payShow('<div class="pulse" aria-hidden="true">…</div><h2>Confirming your upgrade</h2><p class="mut">This takes a few seconds.</p>');
+    var d=null;for(var i=0;i<12;i++){try{d=await payCall({action:'verify',reference:ref})}catch(e){d={status:'error',msg:e.message}}if(/^(paid|failed|mismatch|unknown)$/.test(d.status))break;await sleep(2500)}
+    if(/^(paid|failed|mismatch|unknown)$/.test(d.status))sv('xc-payref',null);
+    var retry='<button class="go" style="width:100%;margin-top:10px" onclick="payRef=\''+ref+'\';payResolve()">Check again</button>';
+    if(d.status==='paid'){for(var k=0;k<24&&!(key&&wallet&&wpin);k++)await sleep(500);
+      if(key&&wpin){try{wallet=await rpc('wallet',{k:key,pin_:wpin})}catch(e){}}
+      try{ordClose()}catch(e){}render();
+      xCelebrate(wallet&&wallet.name,{emoji:'🔓',title:'You are now XEND Pro 1!',body:'Everything is unlocked: unlimited social buttons, custom buttons, card activity and priority support.'});return}
+    if(d.status==='failed')payShow('<h2>Payment not completed</h2><p>The payment did not go through, so you are still on XEND Base. You can try again any time.</p>');
+    else if(d.status==='mismatch')payShow('<h2>Payment needs review</h2><p>The amount received did not match the upgrade price. Please contact XEND support and quote:</p><p><b>'+esc(ref)+'</b></p>');
+    else if(d.status==='unknown')payShow('<h2>Payment not found</h2><p>We could not find this payment.</p>');
+    else if(d.status==='error')payShow('<h2>Could not check the payment</h2><p class="mut">'+esc(d.msg||'')+'</p>'+retry);
+    else payShow('<h2>Still waiting for confirmation</h2><p>If you completed the payment, you are upgraded automatically as soon as Paystack confirms it, even if you close this page.</p><p class="mut">Reference: <b>'+esc(ref)+'</b></p>'+retry)};
 })();
 </script>
 </body>
