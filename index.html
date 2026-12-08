@@ -49,6 +49,19 @@ html body .xbt-res{background:#F2F0EC;border-radius:16px;padding:14px 16px;margi
 #xsave .xsv-d{min-height:40px;padding:0 14px;border-radius:999px;background:transparent !important;border:1px solid #444 !important;color:#FFFFFF !important}
 #xsave .xsv-s{min-height:40px;padding:0 20px;border-radius:999px;background:#FFFFFF !important;color:#111111 !important;border:0 !important;font-weight:700}
 html.xsave-on main{padding-bottom:90px}
+/* congratulations pop-up */
+#xparty{position:fixed;inset:0;z-index:11000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(17,17,17,.35);animation:xpfade .2s ease-out}
+#xparty canvas{position:absolute;inset:0;pointer-events:none}
+#xparty .xp-card{position:relative;width:100%;max-width:360px;background:#FFFFFF;border-radius:28px;padding:28px 22px 22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.25);animation:xppop .45s cubic-bezier(.2,1.4,.4,1)}
+#xparty .xp-emoji{font-size:54px;line-height:1;margin-bottom:8px;animation:xpwig 1.2s ease-in-out .3s 2}
+#xparty h2{margin:0 0 8px;font-size:1.55rem}
+#xparty p{margin:0 0 18px;color:#4A4A4A;font-size:16px;line-height:1.5}
+#xparty .go{width:100%;min-height:52px}
+#xparty.out{opacity:0;transition:opacity .3s}
+@keyframes xppop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes xpwig{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg) scale(1.1)}75%{transform:rotate(14deg) scale(1.1)}}
+@keyframes xpfade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#xparty .xp-card,#xparty .xp-emoji{animation:none}}
 </style>
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
@@ -5692,6 +5705,38 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
       else{showLogin=false;try{history.replaceState(null,'','/')}catch(e){}try{window.xDraftClear&&xDraftClear()}catch(e){}say('Welcome, '+me.name+'.',true);try{window.scrollTo(0,0)}catch(e){}}}
     catch(e){say(/invalid|credentials/i.test(e.message||'')?'Wrong email or password.':(e.message||'Could not log in.'),false)}
     render()};
+})();
+
+/* ===== Congratulations confetti after a successful activation ===== */
+(function(){
+  window.xCelebrate=function(name){
+    var calm=false;try{calm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+    var o=document.createElement('div');o.id='xparty';o.setAttribute('role','status');o.setAttribute('aria-live','polite');
+    var first=String(name||'').split(' ')[0];
+    o.innerHTML='<canvas aria-hidden="true"></canvas><div class="xp-card"><div class="xp-emoji" aria-hidden="true">🎉</div><h2>Congratulations'+(first?', '+esc(first):'')+'!</h2><p>Your XEND bracelet is live.<br>Tap it on any phone to share your card.</p><button type="button" class="go" onclick="xPartyEnd()">Let’s go</button></div>';
+    document.body.appendChild(o);
+    try{if(navigator.vibrate)navigator.vibrate([60,40,90])}catch(e){}
+    var cv=o.querySelector('canvas'),cx=cv.getContext('2d'),W,H,dpr=Math.min(window.devicePixelRatio||1,2);
+    function size(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';cx.setTransform(dpr,0,0,dpr,0,0)}size();
+    var C=['#111111','#E8B931','#D62030','#1F52E0','#1FA855','#F26B1D','#4E1A9A','#FFFFFF'],P=[],t0=performance.now();
+    function burst(x,y,n,spread){for(var i=0;i<n;i++){var a=-Math.PI/2+(Math.random()-.5)*spread,v=7+Math.random()*9;
+      P.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:6+Math.random()*7,h:8+Math.random()*10,r:Math.random()*6,vr:(Math.random()-.5)*.35,c:C[i%C.length],s:Math.random()<.25})}}
+    if(!calm){burst(W*0.15,H*0.95,70,1.2);burst(W*0.85,H*0.95,70,1.2);setTimeout(function(){burst(W/2,H*0.6,90,2.6)},280)}
+    var alive=true;
+    function tick(now){if(!alive)return;cx.clearRect(0,0,W,H);
+      for(var i=P.length-1;i>=0;i--){var p=P[i];p.vy+=0.2;p.vx*=0.99;p.vy*=0.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+        if(p.y>H+40){P.splice(i,1);continue}
+        cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;
+        if(p.s){cx.beginPath();cx.arc(0,0,p.w/2,0,Math.PI*2);cx.fill()}else{cx.scale(1,Math.cos(now/180+p.r));cx.fillRect(-p.w/2,-p.h/2,p.w,p.h)}
+        if(p.c==='#FFFFFF'){cx.strokeStyle='rgba(0,0,0,.12)';cx.lineWidth=1;cx.strokeRect(-p.w/2,-p.h/2,p.w,p.h)}cx.restore()}
+      if(P.length||now-t0<600)requestAnimationFrame(tick)}
+    requestAnimationFrame(tick);
+    var tm=setTimeout(function(){xPartyEnd()},4200);
+    window.xPartyEnd=function(){clearTimeout(tm);var e=document.getElementById('xparty');if(!e)return;e.classList.add('out');setTimeout(function(){alive=false;if(e.parentNode)e.parentNode.removeChild(e)},350)};
+  };
+  /* fire it when a bracelet is activated */
+  var g=akGo;akGo=async function(){var had=!!wallet;var r=await g.apply(this,arguments);
+    if(!had&&wallet&&wallet.pin_temp){try{xCelebrate(wallet.name)}catch(e){}}return r};
 })();
 </script>
 </body>
