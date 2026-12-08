@@ -5525,7 +5525,7 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
     pend=inner;return page};
   window.xSheetClose=function(){var f=window.fpRef&&fpRef();if(f&&window.fpClose){fpClose();if(!showLogin&&wmode!=='pin')return}
     showLogin=false;if(wmode==='pin')wmode=null;render()};
-  function place(){var o=document.getElementById('xsheet');
+  function place(){var o=document.getElementById('xsheet');if(!mode())pend=null;
     if(!pend){if(o)o.remove();document.documentElement.classList.remove('xsheet-on');return}
     var fresh=!o;if(!o){o=document.createElement('div');o.id='xsheet';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Log in');
       o.addEventListener('click',function(e){if(e.target===o)xSheetClose()});document.body.appendChild(o)}
@@ -5674,6 +5674,24 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
       b.innerHTML='<span><b>Unsaved changes</b></span><button type="button" class="xsv-d" onclick="xSaveDiscard()">Discard</button><button type="button" class="go xsv-s" onclick="saveCard()">Save</button>';document.body.appendChild(b)}
     document.documentElement.classList.add('xsave-on')}
   window.xSaveDiscard=function(){if(!confirm('Discard your unsaved changes?'))return;D={};cdirty=false;var m=gEdit;gEdit=null;render();gEditOpen(m)};
+})();
+
+/* staff can log in from the same pop-up: an email address in the first box means admin / staff login */
+(function(){
+  function isMail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v||'').trim())}
+  function shape(){var n=document.getElementById('gname'),p=document.getElementById('gpin');if(!n||!p)return;var m=isMail(n.value);
+    if(m&&p.getAttribute('data-staff')!=='1'){p.setAttribute('data-staff','1');p.setAttribute('inputmode','text');p.setAttribute('autocomplete','current-password');p.placeholder='Password';p.style.width='100%'}
+    else if(!m&&p.getAttribute('data-staff')==='1'){p.removeAttribute('data-staff');p.setAttribute('inputmode','numeric');p.setAttribute('autocomplete','current-password');p.placeholder='PIN';p.style.width=''}}
+  document.addEventListener('input',function(e){if(e.target&&e.target.id==='gname')shape()},true);
+  var rd=render;render=function(){rd.apply(this,arguments);try{shape()}catch(e){}};
+  var gl=guestLogin;guestLogin=async function(){var n=((document.getElementById('gname')||{}).value||'').trim();
+    if(!isMail(n))return gl.apply(this,arguments);
+    var pw=((document.getElementById('gpin')||{}).value||'');if(!pw){say('Enter your password.',false);return render()}
+    try{var r=await sb.auth.signInWithPassword({email:n,password:pw});if(r.error)throw r.error;await loadMe();
+      if(!me){await wrongDoor('This email has no staff role yet. Ask an admin.')}
+      else{showLogin=false;try{history.replaceState(null,'','/')}catch(e){}try{window.xDraftClear&&xDraftClear()}catch(e){}say('Welcome, '+me.name+'.',true);try{window.scrollTo(0,0)}catch(e){}}}
+    catch(e){say(/invalid|credentials/i.test(e.message||'')?'Wrong email or password.':(e.message||'Could not log in.'),false)}
+    render()};
 })();
 </script>
 </body>
