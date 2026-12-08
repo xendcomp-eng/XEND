@@ -5790,6 +5790,17 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
     else if(d.status==='error')payShow('<h2>Could not check the payment</h2><p class="mut">'+esc(d.msg||'')+'</p>'+retry);
     else payShow('<h2>Still waiting for confirmation</h2><p>If you completed the payment, you are upgraded automatically as soon as Paystack confirms it, even if you close this page.</p><p class="mut">Reference: <b>'+esc(ref)+'</b></p>'+retry)};
 })();
+
+/* admin: PINs are never shown; an admin can reset someone's PIN to 0000 (they must choose a new one) */
+(function(){
+  window.xPinReset=async function(id,name){if(!confirm('Reset '+name+'’s PIN to 0000?\n\nThey must choose a new PIN the next time they log in.'))return;
+    try{var r=await rpc('admin_pin_reset',{gid:id});toast(r.text,!!r.ok)}catch(e){toast(e.message,false)}};
+  var gc=gCard;gCard=function(g){var h=gc.apply(this,arguments);
+    h=h.replace(/ · PIN [^·<]*/,'');
+    if(me&&me.role==='admin')h=h.replace('<button onclick="editG=','<button onclick="xPinReset(\''+esc(g.id)+'\',\''+esc(String(g.name||'').replace(/'/g,''))+'\')">Reset PIN</button><button onclick="editG=');
+    return h};
+  var gh=gHay;gHay=function(g){var c=Object.assign({},g);delete c.pin;return gh.call(this,c)};
+})();
 </script>
 </body>
 </html>
