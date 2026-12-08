@@ -43,6 +43,12 @@ html body .xchk b{color:inherit}
 html body .xchk-row{background:none !important;padding:0 !important;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 html body .xchk-b{min-height:32px !important;padding:0 12px !important;border-radius:999px !important;font-size:13px !important;font-weight:600;background:#F2F0EC !important;border:0 !important;color:#111 !important;margin:2px 4px 0 0}
 html body .xbt-res{background:#F2F0EC;border-radius:16px;padding:14px 16px;margin-top:12px}html body .xbt-mv{margin-top:12px;border-top:1px solid #E3E0DA;padding-top:10px}
+/* pinned save bar */
+#xsave{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:8000;width:calc(100% - 24px);max-width:520px;display:flex;align-items:center;gap:8px;background:#111111;color:#FFFFFF;border-radius:18px;padding:10px 10px 10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#xsave span{flex:1;font-size:14px}
+#xsave .xsv-d{min-height:40px;padding:0 14px;border-radius:999px;background:transparent !important;border:1px solid #444 !important;color:#FFFFFF !important}
+#xsave .xsv-s{min-height:40px;padding:0 20px;border-radius:999px;background:#FFFFFF !important;color:#111111 !important;border:0 !important;font-weight:700}
+html.xsave-on main{padding-bottom:90px}
 </style>
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
@@ -5563,7 +5569,7 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
   function owner(){try{return (wallet&&wallet.name)||''}catch(e){return ''}}
   function check(el,final){var t=typeOf(el);if(!t)return;var v=el.value.trim();var b=el.parentNode.querySelector('.xchk');
     if(SOC[t]){var S=SOC[t];
-      var m=S.re.exec(v);if(m){var u=m[1];if(t==='youtube'&&u.charAt(0)!=='@')u='@'+u;v=(S.at?'@':'')+u.replace(/^@/,'')+(t==='youtube'&&!S.at?'':'');if(t==='youtube')v=u;el.value=v}
+      var m=S.re.exec(v);if(m){var u=m[1];if(t==='youtube'&&u.charAt(0)!=='@')u='@'+u;v=(S.at?'@':'')+u.replace(/^@/,'')+(t==='youtube'&&!S.at?'':'');if(t==='youtube')v=u;el.value=v;window.xDraftNote&&xDraftNote(el)}
       var bare=v.replace(/^@/,'');
       var sq=S.s?btn('Search on '+S.n,"window.open('"+S.s+"'+encodeURIComponent('"+q(bare||owner())+"'),'_blank','noopener')"):'';
       if(!v){show(el,'xc-hint',(S.s?'Not sure of your username? '+sq:'Type your username or paste your profile link.'));return}
@@ -5572,12 +5578,12 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
     if(t==='whatsapp'||t==='phone'){var p=phone(v);
       if(p.st==='empty'){show(el,'xc-hint',t==='whatsapp'?'Type the number you use on WhatsApp, like 024 123 4567.':'');return}
       if(p.st==='bad'){show(el,'xc-bad','✕ '+p.msg);return}
-      if(final&&p.pretty&&el.value!==p.pretty)el.value=p.pretty;
+      if(final&&p.pretty&&el.value!==p.pretty){el.value=p.pretty;window.xDraftNote&&xDraftNote(el)}
       show(el,p.st==='warn'?'xc-warn':'xc-ok',(p.st==='warn'?'! '+p.msg+' ':'✓ ')+'<b>'+esc(p.pretty)+'</b>'+(t==='whatsapp'?'<div class="xchk-row">'+btn('Test on WhatsApp',"window.open('https://wa.me/"+p.e164+"','_blank','noopener')")+'</div>':''));return}
     if(t==='website'){if(!v){show(el,'xc-hint','Your website or shop link, like myshop.com');return}
       var u2=/^https?:\/\//i.test(v)?v:'https://'+v;
       if(!/^https?:\/\/[^\s\/]+\.[a-z]{2,}(\/\S*)?$/i.test(u2)){show(el,'xc-bad','✕ That does not look like a web address.');return}
-      if(final&&el.value!==u2)el.value=u2;
+      if(final&&el.value!==u2){el.value=u2;window.xDraftNote&&xDraftNote(el)}
       show(el,'xc-wait','Checking the site…');var id=el.id;seq[id]=(seq[id]||0)+1;var me2=seq[id];
       remote('url',u2).then(function(r){if(seq[id]!==me2)return;
         if(!r)show(el,'xc-warn','! Could not check the site right now. '+btn('Open it',"window.open('"+q(u2)+"','_blank','noopener')"));
@@ -5638,6 +5644,36 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
     return h+'</div>'}
   window.bt_cancel=function(){bt.mv=false;stopNfc();render()};
   var vc=vCards;vCards=function(){var h=vc.apply(this,arguments);var k='<div class="card"><h2>Blank bracelets</h2>';return h.indexOf(k)>=0?h.replace(k,vBt()+k):h+vBt()};
+})();
+
+/* ===== Stable forms: typed text survives any re-draw; background refreshes pause while editing; pinned Save bar ===== */
+(function(){
+  var D={};
+  function ok(el){return el&&el.id&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)&&!/^(file|hidden|button|submit)$/.test(el.type||'')&&!(el.closest&&el.closest('#pop,#ordm'))}
+  function note(el){if(!ok(el))return;D[el.id]=(el.type==='checkbox'||el.type==='radio')?{c:!!el.checked}:{v:el.value};
+    if(typeof gEdit!=='undefined'&&gEdit)cdirty=true;bar()}
+  window.xDraftNote=note;
+  window.xDraftClear=function(){D={};bar()};
+  window.xDraftCount=function(){return Object.keys(D).length};
+  document.addEventListener('input',function(e){note(e.target)},true);
+  document.addEventListener('change',function(e){note(e.target)},true);
+  function restore(){var ae=document.activeElement;Object.keys(D).forEach(function(id){var el=document.getElementById(id);
+      if(!el){delete D[id];return}if(el===ae)return;var d=D[id];
+      if('c' in d){if(el.checked!==d.c)el.checked=d.c}else if(el.value!==d.v){el.value=d.v}});bar()}
+  var rd=render;render=function(){rd.apply(this,arguments);try{restore()}catch(e){}};
+  /* background refreshes stay quiet while someone is editing */
+  var ui=uiIdle;uiIdle=function(){if(Object.keys(D).length||(typeof gEdit!=='undefined'&&gEdit))return false;return ui.apply(this,arguments)};
+  /* saving or closing the editor clears the remembered text */
+  var sc=saveCard;saveCard=async function(){var r=await sc.apply(this,arguments);if(!gEdit){D={};bar()}return r};
+  var gc=gEditClose;gEditClose=function(){D={};return gc.apply(this,arguments)};
+  var go=guestOut;guestOut=function(){D={};return go.apply(this,arguments)};
+  /* pinned bar while the business card has unsaved changes */
+  function bar(){var on=typeof gEdit!=='undefined'&&gEdit==='card'&&!!wallet&&(Object.keys(D).length>0||cdirty);var b=document.getElementById('xsave');
+    if(!on){if(b)b.remove();document.documentElement.classList.remove('xsave-on');return}
+    if(!b){b=document.createElement('div');b.id='xsave';b.setAttribute('role','region');b.setAttribute('aria-label','Unsaved changes');
+      b.innerHTML='<span><b>Unsaved changes</b></span><button type="button" class="xsv-d" onclick="xSaveDiscard()">Discard</button><button type="button" class="go xsv-s" onclick="saveCard()">Save</button>';document.body.appendChild(b)}
+    document.documentElement.classList.add('xsave-on')}
+  window.xSaveDiscard=function(){if(!confirm('Discard your unsaved changes?'))return;D={};cdirty=false;var m=gEdit;gEdit=null;render();gEditOpen(m)};
 })();
 </script>
 </body>
