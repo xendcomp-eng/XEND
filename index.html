@@ -5594,6 +5594,15 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
   function owner(){try{return (wallet&&wallet.name)||''}catch(e){return ''}}
   function check(el,final){var t=typeOf(el);if(!t)return;var v=el.value.trim();var b=el.parentNode.querySelector('.xchk');
     if(SOC[t]){var S=SOC[t];
+      var FULL={facebook:/^(?:https?:\/\/)?(?:[a-z0-9-]+\.)?(?:facebook\.com|fb\.com|fb\.me)\/(?:share\/|profile\.php|people\/|p\/|groups\/|pages\/|[A-Za-z0-9.]{5,50}\/?\?)/i,
+        tiktok:/^(?:https?:\/\/)?(?:(?:vm|vt)\.tiktok\.com\/[A-Za-z0-9]+|(?:www\.)?tiktok\.com\/t\/[A-Za-z0-9]+)/i,
+        instagram:/^(?:https?:\/\/)?(?:www\.)?instagram\.com\/share\//i,youtube:/^(?:https?:\/\/)?(?:youtu\.be\/|(?:www\.|m\.)?youtube\.com\/(?:channel|c|user)\/)/i,
+        linkedin:/^(?:https?:\/\/)?(?:[a-z]{2,3}\.)?linkedin\.com\/(?:in|company)\//i};
+      if(FULL[t]&&FULL[t].test(v)&&!(t==='facebook'&&/facebook\.com\/[A-Za-z0-9.]{5,50}\/?$/i.test(v.split('?')[0])&&!/profile\.php|share\/|people\/|groups\/|pages\/|\/p\//i.test(v))){
+        var full=/^https?:\/\//i.test(v)?v:'https://'+v;full=full.replace(/[?&](mibextid|rdid|share_url|igsh|_r|_t|utm_[a-z]+)=[^&#]*/gi,'').replace(/[?&]$/,'').replace(/\?&/,'?');
+        if(el.value!==full){el.value=full;window.xDraftNote&&xDraftNote(el)}
+        show(el,'xc-ok','✓ Opens <b>'+esc(full.replace(/^https?:\/\/(www\.)?/,'').slice(0,60))+'</b><div class="xchk-row">'+btn('Check it’s you',"window.open('"+q(full)+"','_blank','noopener')")+'</div>');return}
+      if(t==='facebook'){var fu=/(?:fb\.com|fb\.me)\/([A-Za-z0-9.]{5,50})/i.exec(v);if(fu&&!S.re.exec(v)){v=fu[1];el.value=v;window.xDraftNote&&xDraftNote(el)}}
       var m=S.re.exec(v);if(m){var u=m[1];if(t==='youtube'&&u.charAt(0)!=='@')u='@'+u;v=(S.at?'@':'')+u.replace(/^@/,'')+(t==='youtube'&&!S.at?'':'');if(t==='youtube')v=u;el.value=v;window.xDraftNote&&xDraftNote(el)}
       var bare=v.replace(/^@/,'');
       var sq=S.s?btn('Search on '+S.n,"window.open('"+S.s+"'+encodeURIComponent('"+q(bare||owner())+"'),'_blank','noopener')"):'';
