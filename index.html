@@ -74,6 +74,17 @@ html.xsave-on main{padding-bottom:90px}
 #xup .xup-price span{font-size:14px;font-weight:500;color:#5B5B5B}
 #xup .xup-list{display:grid;gap:6px;margin:0 0 16px;font-size:15px}
 #xup .xup-card{width:100%;margin-top:10px;background:#FFFFFF !important;color:#111 !important;border:1px solid #DDD8D0 !important}
+/* on-site payments */
+html body .xnet{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 6px}
+html body .xnet button{min-height:48px;border-radius:14px !important;border:2px solid #E3E0DA !important;background:#FFFFFF !important;color:#111 !important;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 6px}
+html body .xnet button span{width:14px;height:14px;border-radius:50%;background:var(--nb);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);flex:none}
+html body .xnet button.on{border-color:#111 !important;box-shadow:0 0 0 1px #111}
+html body .xpay-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#ECE8E1;border-radius:14px;padding:4px}
+html body .xpay-seg button{min-height:42px;border:0 !important;border-radius:11px !important;background:transparent !important;color:#4A4A4A !important;font-weight:600;box-shadow:none}
+html body .xpay-seg button.on{background:#FFFFFF !important;color:#111 !important;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+html body .xwait{text-align:center}html body .xwait .pulse{display:none}html body .xwait-dots{display:flex;justify-content:center;gap:8px;margin:14px 0 4px}html body .xwait-dots i{width:10px;height:10px;border-radius:50%;background:#111;animation:xdot 1.2s ease-in-out infinite}html body .xwait-dots i:nth-child(2){animation-delay:.2s}html body .xwait-dots i:nth-child(3){animation-delay:.4s}@keyframes xdot{0%,80%,100%{opacity:.2;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}html body .xwait-ph{font-size:52px;animation:xwig 1.4s ease-in-out infinite}html body .xwait-amt{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.7rem;margin:6px 0}
+@keyframes xwig{0%,100%{transform:rotate(0)}20%{transform:rotate(-10deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){html body .xwait-ph{animation:none}}
 </style>
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
@@ -5809,6 +5820,85 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
     if(me&&me.role==='admin')h=h.replace('<button onclick="editG=','<button onclick="xPinReset(\''+esc(g.id)+'\',\''+esc(String(g.name||'').replace(/'/g,''))+'\')">Reset PIN</button><button onclick="editG=');
     return h};
   var gh=gHay;gHay=function(g){var c=Object.assign({},g);delete c.pin;return gh.call(this,c)};
+})();
+
+/* ===== Pay on XEND's own page: MoMo charged directly (approve on your phone), cards in a Paystack pop-up over the page ===== */
+(function(){
+  var NETS=[['mtn','MTN','#FFCC00','#111'],['telecel','Telecel','#E4002B','#fff'],['airteltigo','AirtelTigo','#0033A0','#fff']];
+  function guessNet(p){var d=String(p||'').replace(/\D/g,'');if(d.indexOf('233')===0)d='0'+d.slice(3);var x=d.slice(0,3);
+    if(/^(024|054|055|059|025|053)$/.test(x))return 'mtn';if(/^(020|050)$/.test(x))return 'telecel';if(/^(026|056|027|057)$/.test(x))return 'airteltigo';return ''}
+  function chips(id,sel){return '<div class="xnet" id="'+id+'" role="radiogroup" aria-label="MoMo network">'+NETS.map(function(n){return '<button type="button" role="radio" aria-checked="'+(sel===n[0])+'" data-net="'+n[0]+'" class="'+(sel===n[0]?'on':'')+'" style="--nb:'+n[2]+';--nf:'+n[3]+'" onclick="xNetPick(\''+id+'\',\''+n[0]+'\')"><span></span>'+n[1]+'</button>'}).join('')+'</div>'}
+  window.xNetPick=function(id,n){var w=document.getElementById(id);if(!w)return;w.dataset.v=n;[].forEach.call(w.querySelectorAll('button'),function(b){var on=b.getAttribute('data-net')===n;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)})};
+  function netOf(id){var w=document.getElementById(id);return w&&w.dataset.v||''}
+  /* ---- waiting for the MoMo approval ---- */
+  var poll=null;
+  function stopPoll(){if(poll){clearTimeout(poll);poll=null}}
+  function waitScreen(ref,amt,text){payShow('<div class="xwait"><div class="xwait-ph" aria-hidden="true">📲</div><h2>Check your phone</h2><p>'+esc(text||'Approve the payment prompt on your phone.')+'</p>'+
+      '<p class="xwait-amt">'+esc(mny(amt))+'</p><p class="mut" style="font-size:14px">Enter your MoMo PIN when the prompt appears. No prompt? Dial *170# (MTN), *110# (Telecel) or *110# (AirtelTigo) and check Approvals.</p><div class="xwait-dots" aria-hidden="true"><i></i><i></i><i></i></div><p class="mut" style="font-size:13px">Waiting for your approval…</p></div>');
+    stopPoll();var n=0;
+    (async function tick(){n++;var d;try{d=await payCall({action:'verify',reference:ref})}catch(e){d={status:'pending'}}
+      if(d.status==='paid'||d.status==='mismatch'||d.status==='unknown'){stopPoll();payRef=ref;payResolve();return}
+      if(d.status==='failed'){stopPoll();payShow('<h2>Payment not completed</h2><p>'+esc(d.text||'The payment was declined or cancelled on your phone.')+'</p><p class="mut">Nothing was charged. You can try again.</p>');return}
+      if(n>=60){stopPoll();sv('xc-payref',{ref:ref,t:Date.now()});payShow('<h2>Still waiting for your approval</h2><p>If you approved it, you will be updated automatically. You can close this.</p><p class="mut">Reference: <b>'+esc(ref)+'</b></p><button class="go" style="width:100%;margin-top:10px" onclick="payRef=\''+ref+'\';payResolve()">Check again</button>');return}
+      poll=setTimeout(tick,3000)})()}
+  function otpScreen(ref,amt,text){stopPoll();payShow('<h2>Enter the code</h2><p>'+esc(text||'Enter the code sent to your phone by SMS.')+'</p><input id="x_otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Code" style="width:100%;font-size:22px;letter-spacing:4px;text-align:center;margin:8px 0"><button class="go" style="width:100%" id="x_otpgo" onclick="xOtp(\''+ref+'\','+amt+')">Continue</button>');setTimeout(function(){var i=$('x_otp');if(i)i.focus()},80)}
+  window.xOtp=async function(ref,amt){var c=(($('x_otp')||{}).value||'').trim(),b=$('x_otpgo');if(!c)return;if(b){b.disabled=true;b.textContent='Checking…'}
+    try{var r=await payCall({action:'momo_otp',reference:ref,otp:c});xStep(r,amt)}catch(e){if(b){b.disabled=false;b.textContent='Continue'}toast(e.message,false)}};
+  function xStep(r,amt){sv('xc-payref',{ref:r.reference,t:Date.now()});
+    if(r.step==='otp')return otpScreen(r.reference,amt,r.text);
+    if(r.step==='failed')return payShow('<h2>Payment not completed</h2><p>'+esc(r.text||'The payment was declined.')+'</p><p class="mut">Nothing was charged. You can try again.</p>');
+    if(r.step==='done'){payRef=r.reference;return payResolve()}
+    waitScreen(r.reference,amt,r.text)}
+  window.xMomo=async function(body,amt){try{var r=await payCall(Object.assign({action:'momo'},body));xStep(r,r.amount||amt);return true}catch(e){toast(e.message,false);return false}};
+  /* ---- cards: Paystack's secure pop-up over our page ---- */
+  var popLoaded=null;
+  function loadPop(){if(window.PaystackPop)return Promise.resolve();if(popLoaded)return popLoaded;
+    popLoaded=new Promise(function(ok,no){var s=document.createElement('script');s.src='https://js.paystack.co/v2/inline.js';s.onload=ok;s.onerror=function(){popLoaded=null;no(new Error('pop'))};document.head.appendChild(s)});return popLoaded}
+  window.xCard=async function(body){var r=await payCall(Object.assign({method:'card'},body));sv('xc-payref',{ref:r.reference,t:Date.now()});
+    try{await loadPop();var pop=new PaystackPop();
+      pop.resumeTransaction(r.access_code,{onSuccess:function(){payRef=r.reference;payResolve()},onCancel:function(){toast('Card payment cancelled. Nothing was charged.',false)},onError:function(){location.assign(r.url)}})}
+    catch(e){location.assign(r.url)}};
+  /* ---- pre-order sheet: network picker under the phone number; Pay goes straight to the phone or the card pop-up ---- */
+  var oo=ordOpen;ordOpen=function(){var res=oo.apply(this,arguments);try{
+      var m=$('o_m');if(m){var wrap=m.parentNode;m.style.display='none';
+        var seg=document.createElement('div');seg.className='xpay-seg';seg.innerHTML='<button type="button" data-m="momo" class="on">Mobile Money</button><button type="button" data-m="card">Card</button>';
+        seg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;m.value=b.getAttribute('data-m');[].forEach.call(seg.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});var nb=$('o_netw');if(nb)nb.style.display=m.value==='momo'?'':'none';var lp=document.querySelector('label[for="o_p"]');if(lp)lp.textContent=m.value==='momo'?'MoMo number':'Phone number'});
+        wrap.appendChild(seg);
+        var net=document.createElement('div');net.id='o_netw';net.innerHTML='<label>Network</label>'+chips('o_net','');wrap.appendChild(net);
+        var p=$('o_p');if(p)p.addEventListener('input',function(){var g=guessNet(p.value);if(g&&!netOf('o_net'))xNetPick('o_net',g)});
+        var lp=document.querySelector('label[for="o_p"]');if(lp)lp.textContent='MoMo number'}
+      var note=[].filter.call(document.querySelectorAll('#ordm p.mut'),function(x){return /secure payment page/.test(x.textContent)})[0];
+      if(note)note.textContent='Mobile Money: approve the prompt on your phone. Card: a secure Paystack window opens over this page. Your order is created only after the payment is confirmed.'}catch(e){}
+    return res};
+  var os=ordSubmit;ordSubmit=async function(){var m=($('o_m')||{}).value;if(m!=='momo'&&m!=='card')return os.apply(this,arguments);
+    if(xbusy||!ordP)return;var n=$('o_n').value.trim(),ph=$('o_p').value.trim(),em=$('o_e').value.trim(),er=$('o_err'),b=$('o_go');
+    if(!n||!ph||!em){er.textContent='Please fill in your name, phone and email.';return}
+    if(!/^[^\s@]+@[^\s@]+$/.test(em)){er.textContent='Enter a valid email address.';return}
+    if(ph.replace(/\D/g,'').length<9){er.textContent='Enter a valid phone number.';return}
+    var qe=ordOk();if(qe){er.textContent=qe;return}
+    var net=netOf('o_net');if(m==='momo'&&!net){er.textContent='Choose your MoMo network.';return}
+    var body={kind:'preorder',name:n,phone:ph,email:em,method:m,product_id:ordP.id,color_id:ordC||'',qty:parseInt(ordQ,10)||1};
+    xbusy=true;b.disabled=true;er.textContent=m==='momo'?'Sending the payment request to your phone…':'Opening secure card payment…';
+    try{if(m==='momo'){body.network=net;body.momo=ph;await xMomo(body)}else{await xCard(Object.assign({action:'preorder'},body))}}
+    catch(e){var e2=$('o_err');if(e2)e2.textContent=e.message}
+    xbusy=false;var b2=$('o_go');if(b2)b2.disabled=false};
+  /* ---- Pro upgrade: MoMo number + network right in the sheet ---- */
+  function myNumber(){try{var L=(wallet&&wallet.links)||[];var x=L.filter(function(l){return (l.t==='whatsapp'||l.t==='phone')&&l.v})[0];return x?x.v:''}catch(e){return ''}}
+  var up=xUpPay;xUpPay=async function(method){
+    if(method==='card'){try{xUpClose()}catch(e){}try{await xCard({action:'upgrade',k:key,pin:wpin})}catch(e){toast(e.message,false)}return}
+    var o=document.getElementById('xup');if(!o)return up.apply(this,arguments);var card=o.querySelector('.card');
+    var num=myNumber();
+    card.innerHTML='<div class="xup-badge">XEND PRO 1</div><h2 style="margin:6px 0 4px">Pay with Mobile Money</h2><div class="xup-price">'+esc(mny(wallet.upgrade_fee))+'</div>'+
+      '<label class="xfl">Network</label>'+chips('u_net',guessNet(num))+
+      '<label class="xfl" for="u_num">MoMo number</label><input id="u_num" type="tel" inputmode="tel" value="'+esc(num)+'" placeholder="024 123 4567" style="width:100%">'+
+      '<button type="button" class="go xakgo" id="u_go" onclick="xUpMomoGo()">Pay '+esc(mny(wallet.upgrade_fee))+'</button><button type="button" class="xaklink" onclick="xUpClose();planUpgrade()">Back</button>'+
+      '<p class="mut xhint" style="text-align:center">A payment prompt appears on your phone. Enter your MoMo PIN to approve.</p>';
+    var i=document.getElementById('u_num');if(i)i.addEventListener('input',function(){var g=guessNet(i.value);if(g&&!netOf('u_net'))xNetPick('u_net',g)})};
+  window.xUpMomoGo=async function(){var net=netOf('u_net'),num=(($('u_num')||{}).value||'').trim(),b=$('u_go');
+    if(!net){toast('Choose your MoMo network.',false);return}if(num.replace(/\D/g,'').length<9){toast('Enter your MoMo number.',false);return}
+    if(b){b.disabled=true;b.textContent='Sending the request to your phone…'}
+    var ok=await xMomo({kind:'upgrade',k:key,pin:wpin,network:net,momo:num},wallet.upgrade_fee);
+    if(ok){try{xUpClose()}catch(e){}}else if(b){b.disabled=false;b.textContent='Pay '+mny(wallet.upgrade_fee)}};
 })();
 </script>
 </body>
