@@ -85,6 +85,11 @@ html body .xpay-seg button.on{background:#FFFFFF !important;color:#111 !importan
 html body .xwait{text-align:center}html body .xwait .pulse{display:none}html body .xwait-dots{display:flex;justify-content:center;gap:8px;margin:14px 0 4px}html body .xwait-dots i{width:10px;height:10px;border-radius:50%;background:#111;animation:xdot 1.2s ease-in-out infinite}html body .xwait-dots i:nth-child(2){animation-delay:.2s}html body .xwait-dots i:nth-child(3){animation-delay:.4s}@keyframes xdot{0%,80%,100%{opacity:.2;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}html body .xwait-ph{font-size:52px;animation:xwig 1.4s ease-in-out infinite}html body .xwait-amt{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.7rem;margin:6px 0}
 @keyframes xwig{0%,100%{transform:rotate(0)}20%{transform:rotate(-10deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(6deg)}}
 @media (prefers-reduced-motion:reduce){html body .xwait-ph{animation:none}}
+
+/* own card: the Log in button breathes */
+@keyframes xbreathe{0%,100%{box-shadow:0 0 0 0 rgba(200,70,26,.55);transform:scale(1)}50%{box-shadow:0 0 0 10px rgba(200,70,26,0);transform:scale(1.05)}}
+button.xbreathe{border-color:#c8461a!important;color:#c8461a!important;font-weight:700;animation:xbreathe 1.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){button.xbreathe{animation:none;box-shadow:0 0 0 3px rgba(200,70,26,.35)}}
 </style>
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
@@ -5899,6 +5904,39 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
     if(b){b.disabled=true;b.textContent='Sending the request to your phone…'}
     var ok=await xMomo({kind:'upgrade',k:key,pin:wpin,network:net,momo:num},wallet.upgrade_fee);
     if(ok){try{xUpClose()}catch(e){}}else if(b){b.disabled=false;b.textContent='Pay '+mny(wallet.upgrade_fee)}};
+})();
+
+/* ---- owners see their own card: the phone remembers the bracelet, never the PIN ----
+   A login lasts for this page visit only (sessionStorage). Tapping your own bracelet
+   shows your public card with a breathing Log in; saving your card logs you out and
+   shows the card as others see it. */
+(function(){
+  var LS=window.localStorage;
+  function lsGet(k){try{return JSON.parse(LS.getItem(k)||'null')}catch(e){return null}}
+  /* old saved logins (bracelet + PIN) become "remembered bracelet" only */
+  try{var old=lsGet('fb-guest');if(old&&old.k)LS.setItem('xend-me',JSON.stringify(old.k));LS.removeItem('fb-guest')}catch(e){}
+  var ld0=ld,sv0=sv;
+  ld=function(k){if(k==='fb-guest'){try{return JSON.parse(sessionStorage.getItem(k)||'null')}catch(e){return null}}return ld0(k)};
+  sv=function(k,v){if(k==='fb-guest'){try{if(v){sessionStorage.setItem(k,JSON.stringify(v));if(v.k&&/^[0-9a-f]{32}$/.test(v.k))LS.setItem('xend-me',JSON.stringify(v.k))}else sessionStorage.removeItem(k)}catch(e){}return}return sv0(k,v)};
+  window.xMine=function(){return lsGet('xend-me')};
+
+  /* tapping a bracelet always shows its card, even your own: log in again to edit */
+  var ok0=onKey;onKey=async function(k){var gs=ld('fb-guest');if(gs&&gs.k===k){sv('fb-guest',null);wpin=''}return ok0.apply(this,arguments)};
+
+  /* your own card: Log in breathes */
+  function own(){return !!(card&&!wallet&&!me&&tappedKey&&/^[0-9a-f]{32}$/.test(String(tappedKey))&&xMine()===tappedKey)}
+  var rd=render;render=function(){rd.apply(this,arguments);
+    try{if(!own())return;var b=document.querySelector('button[onclick="xBtn(\'c_login\')"]')||document.querySelector('button[onclick="xBtn(\'c_wallet\')"]');
+      if(b&&!b.classList.contains('xbreathe'))b.classList.add('xbreathe')}catch(e){}};
+
+  /* after saving the card: log out and show the card as others see it */
+  var sc=saveCard;saveCard=async function(){var k=key,was=gEdit;var r=await sc.apply(this,arguments);
+    if(was==='card'&&!gEdit&&wallet&&k&&/^[0-9a-f]{32}$/.test(k)){
+      try{var c=await rpc('card',{k:k});guestOut();if(c){key=k;tappedKey=k;card=c;wmode=null;showLogin=false;
+        try{if(location.pathname!=='/')history.replaceState(null,'','/')}catch(e){}
+        render();window.scrollTo(0,0);toast('Card saved. This is what people see. Tap Log in to make changes.',true)}}
+      catch(e){}}
+    return r};
 })();
 </script>
 </body>
