@@ -5938,6 +5938,39 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
       catch(e){}}
     return r};
 })();
+
+/* ---- unsaved card edits survive the phone reloading the page (e.g. after switching apps) ----
+   Kept in this tab's sessionStorage only, cleared on save, cancel, discard or log out. */
+(function(){
+  var K='xend-draft';
+  function editing(){return typeof gEdit!=='undefined'&&gEdit==='card'&&!!wallet&&!!key}
+  function snap(){try{if(!editing())return;var f={},n=0;
+      document.querySelectorAll('[id^="gv_"],[id^="gon_"]').forEach(function(el){f[el.id]=el.type==='checkbox'?{c:!!el.checked}:{v:el.value};n++});
+      var ph=(window.phdirty&&phdirty.g&&window.phv)?phv.g:null;
+      if(!n&&!ph)return;
+      if(!(window.xDraftCount&&xDraftCount())&&!ph&&!cdirty){sessionStorage.removeItem(K);return}
+      sessionStorage.setItem(K,JSON.stringify({k:key,at:Date.now(),f:f,ph:ph}))}catch(e){}}
+  function clear(){try{sessionStorage.removeItem(K)}catch(e){}}
+  var t=null;function soon(){clearTimeout(t);t=setTimeout(snap,400)}
+  document.addEventListener('input',soon,true);document.addEventListener('change',soon,true);
+  document.addEventListener('visibilitychange',function(){if(document.hidden)snap()});
+  window.addEventListener('pagehide',snap);
+  var sp=setPhoto;setPhoto=function(){var r=sp.apply(this,arguments);soon();return r};
+  var sc=saveCard;saveCard=async function(){var r=await sc.apply(this,arguments);if(!(typeof gEdit!=='undefined'&&gEdit==='card'))clear();return r};
+  var gc=gEditClose;gEditClose=function(){clear();return gc.apply(this,arguments)};
+  var go=guestOut;guestOut=function(){clear();return go.apply(this,arguments)};
+  var xd=window.xSaveDiscard;if(xd)window.xSaveDiscard=function(){var r=xd.apply(this,arguments);if(!window.xDraftCount||!xDraftCount())clear();return r};
+  /* bring the edits back once the account is open again */
+  var done=false;
+  var rd=render;render=function(){rd.apply(this,arguments);if(done||!wallet||!key)return;done=true;
+    var d=null;try{d=JSON.parse(sessionStorage.getItem(K)||'null')}catch(e){}
+    if(!d||d.k!==key||Date.now()-d.at>3*3600e3){clear();return}
+    setTimeout(function(){try{gSec='card';gEditOpen('card');
+      setTimeout(function(){Object.keys(d.f||{}).forEach(function(id){var el=document.getElementById(id);if(!el)return;var v=d.f[id];
+          if('c' in v)el.checked=v.c;else el.value=v.v;if(window.xDraftNote)xDraftNote(el)});
+        if(d.ph)setPhoto('g',d.ph);cdirty=true;
+        toast('We kept your unsaved changes.',true)},60)}catch(e){}},0)};
+})();
 </script>
 </body>
 </html>
