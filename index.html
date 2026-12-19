@@ -1608,6 +1608,16 @@ html body .xmini{width:14px;height:14px;border-radius:50%;background:#3BD47A;box
 #xwhere .xw-done{display:block;width:100%;min-height:52px;margin-top:4px;border-radius:999px;border:1px solid #3A3A3A !important;background:transparent !important;color:#FFFFFF !important;font-weight:600}
 @media (prefers-reduced-motion:reduce){#xwhere .xw-glow i{animation:none;opacity:.5}#xwhere .xw-glow b{animation:none}}
 html body .kpt td{vertical-align:middle;padding:10px 8px}html body .kpk{font-family:'Space Grotesk',monospace;font-weight:700;letter-spacing:1px}html body .kpf{color:#1E6B3A;font-weight:600}html body .kpu{color:#8A8A8A;font-weight:600}
+/* Lost / stolen alert banner */
+html body .card.xlost{text-align:center;background:#fdeceb!important;color:#3a0d0a!important;border:2px solid #d7261e!important;border-radius:20px;padding:18px;margin:4px 0 16px;box-shadow:none}
+html body .card.xlost .xl-tag{display:inline-block;background:#d7261e;color:#fff;font-weight:800;letter-spacing:2px;font-size:11px;padding:4px 10px;border-radius:999px;margin-bottom:10px}
+html body .card.xlost h2{color:#b3140d!important;margin:0 0 6px}
+html body .card.xlost p{color:#3a0d0a!important;margin:0 0 12px}
+html body .card.xlost .xl-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+html body .card.xlost a.xl-b{display:inline-block;padding:10px 18px;border-radius:999px;font-weight:700;text-decoration:none!important}
+html body .card.xlost a.xl-call{background:#d7261e!important;color:#fff!important;border:2px solid #d7261e}
+html body .card.xlost a.xl-wa{background:transparent!important;color:#b3140d!important;border:2px solid #d7261e}
+html body .card.xlost .xl-thanks{color:#7a2a24!important;margin:12px 0 0;font-size:14px}
 </style>
 </head>
 <body>
@@ -3845,16 +3855,15 @@ function tileCard(c,biz,plan){
   if(!biz&&plan==='base'){var n=0;L=L.filter(function(l){if(SOCK.indexOf(l.t)<0||!l.on)return true;n++;return n<=PLANS.base.soc})}
   var o={};for(var k in c)o[k]=c[k];o.links=L;return o}
 function metaFor(){return cardMeta&&cardMeta.k===tappedKey?cardMeta:null}
-function lostBanner(m){var ph=String(m.phone||''),tel=ph?hrefOf('phone',ph):null,wa=ph?hrefOf('whatsapp',ph):null,
-  b='display:inline-block;padding:10px 16px;text-decoration:none';
-  return '<div class="card" style="text-align:center;border:2px solid #c0392b"><h2 style="margin:0 0 6px">⚠ This bracelet was reported lost</h2>'+(m.msg?'<p style="margin:0 0 10px">'+esc(m.msg)+'</p>':'')+
-  '<div class="row" style="justify-content:center">'+(tel?'<a class="go" style="'+b+'" href="'+esc(tel)+'">Call the owner</a>':'')+(wa?'<a style="'+b+'" href="'+esc(wa)+'" target="_blank" rel="noopener">WhatsApp</a>':'')+'</div><p class="mut" style="margin:10px 0 0">Thank you for helping it find its way home.</p></div>'}
+function lostBanner(m){var ph=String(m.phone||''),tel=ph?hrefOf('phone',ph):null,wa=ph?hrefOf('whatsapp',ph):null;
+  return '<div class="card xlost" role="alert"><span class="xl-tag">REPORTED LOST</span><h2>⚠ This bracelet was reported lost</h2>'+(m.msg?'<p>'+esc(m.msg)+'</p>':'')+
+  '<div class="xl-btns">'+(tel?'<a class="xl-b xl-call" href="'+esc(tel)+'">Call the owner</a>':'')+(wa?'<a class="xl-b xl-wa" href="'+esc(wa)+'" target="_blank" rel="noopener">WhatsApp</a>':'')+'</div><p class="xl-thanks">Thank you for helping it find its way home.</p></div>'}
 var vCardView4=vCardView;
 vCardView=function(c){
   var m=metaFor(),plan=c.plan?planKey(c.plan):(m&&m.plan?planKey(m.plan):null),lost=!!(m&&m.lost),biz=lost||bizOnly(plan),c2=tileCard(c,biz,plan),
     had=Object.prototype.hasOwnProperty.call(FX,'chat'),old=FX.chat;
   bizMode=biz;cardPlan=plan;if(biz||tOff('chat',plan))FX.chat=false;
-  try{return (lost?lostBanner(m):'')+vCardView4.call(this,c2)}
+  try{var h=vCardView4.call(this,c2);if(!lost)return h;var bn=lostBanner(m),hi=h.indexOf('<h2 style="font-size:1.6rem');return hi>=0?h.slice(0,hi)+bn+h.slice(hi):bn+h}
   finally{bizMode=false;cardPlan=null;if(had)FX.chat=old;else delete FX.chat}};
 xBtns=function(pg,pl){return xBtnList().filter(function(b){return b.v&&(b.pg===pg||b.pg==='both')&&b.p===pl&&!(pg==='card'&&cardPlan&&tOff('btn:'+b.id,cardPlan))}).map(function(b){return '<button class="'+esc(b.s)+'" onclick="xBtn(\''+esc(b.id)+'\')">'+esc(b.l)+'</button>'}).join('')};
 var xBtnRow4=xBtnRow;xBtnRow=function(pg,pl,mt){if(bizMode&&pg==='card')return '';return xBtnRow4(pg,pl,mt)};
