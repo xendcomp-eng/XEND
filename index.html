@@ -5971,6 +5971,40 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
         if(d.ph)setPhoto('g',d.ph);cdirty=true;
         toast('We kept your unsaved changes.',true)},60)}catch(e){}},0)};
 })();
+
+/* ---- Show my QR: the QR holds the card's personal link (never the bracelet's code), so a card on
+   screen shows its QR straight away, with no username or PIN ---- */
+(function(){
+  function draw(u,name){
+    var p=$('pop');if(!p)return;qrStop();var q='';
+    try{if(typeof qrcode==='function'){var x=qrcode(0,'M');x.addData(u);x.make();q=x.createSvgTag({cellSize:4,margin:2,scalable:true})}}catch(e){q=''}
+    qrEnd=Date.now()+120000;p.dataset.qr='1';
+    p.innerHTML='<div class="popcard" role="dialog" aria-label="My QR"><div style="font-weight:700">'+esc(name||'My card')+'</div>'+
+      (q?'<div style="width:240px;max-width:100%;margin:12px auto;background:#fff;padding:8px;border-radius:12px">'+q+'</div>':'<p style="margin:12px 0">The QR could not be drawn. Check your internet connection and try again.</p>')+
+      '<p style="margin:0">Your friend scans this with their phone camera. It opens this business card.</p>'+
+      '<p id="qrleft" style="margin:8px 0 0;font-size:.9rem"></p>'+
+      '<button onclick="qrClose()" style="width:100%;margin-top:14px;background:#111;color:#ffc400;border-color:#111">Hide QR</button></div>';
+    qrTick();qrT=setInterval(qrTick,1000)}
+  function linkOf(path){return path?location.origin+'/'+String(path).replace(/^\/+/,''):''}
+  /* after a PIN check (login page): show the personal link, not the bracelet code */
+  qrShow=async function(tok,name){
+    var c=null;try{c=await rpc('card',{k:tok})}catch(e){}
+    var u=linkOf(c&&c.path);
+    if(!u){var e2=$('qre');if(e2)e2.textContent='The QR could not be made. Check your internet connection and try again.';return}
+    draw(u,name||(c&&c.name))};
+  var qo=qrOpen;qrOpen=async function(mode){
+    if(mode!=='login'){
+      /* a card on screen: show its QR at once */
+      if(card&&card.path&&!wallet){draw(linkOf(card.path),card.name);return}
+      /* logged in: use your own card */
+      var gs=ld('fb-guest');
+      if(wallet&&gs&&gs.k){try{var c=await rpc('card',{k:gs.k});if(c&&c.path){draw(linkOf(c.path),c.name||wallet.name);return}}catch(e){}}
+    }
+    return qo.apply(this,arguments)};
+  var tk=qrTick;qrTick=function(){var s=Math.max(0,Math.ceil((qrEnd-Date.now())/1000));
+    if(s<=0&&$('qrleft')){qrClose();toast('QR hidden. Tap Show my QR to show it again.',true);return}
+    return tk.apply(this,arguments)};
+})();
 </script>
 </body>
 </html>
