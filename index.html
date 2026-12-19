@@ -1322,8 +1322,9 @@ button.xbar{font-family:inherit;cursor:pointer}
 .xbar .xbt small{font-weight:500;font-size:.78rem;opacity:.8;margin-top:2px}
 .cbpre{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:0 0 10px}
 .cbpre button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;min-height:64px;font-size:.8rem;line-height:1.2;text-align:center}
-.cbpre button span,.cblock>span>span{font-size:1.3rem}
-.cblock>span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;min-height:64px;font-size:.8rem;line-height:1.2;text-align:center;border:1px dashed rgba(148,163,184,.45);border-radius:var(--radius-md);opacity:.7}
+.cbpre button span{font-size:1.3rem}
+.cbup button{position:relative}
+.cbpro{position:absolute;top:5px;right:6px;font-style:normal;font-size:.6rem;font-weight:800;letter-spacing:.06em;padding:2px 6px;border-radius:999px;background:var(--acc,#111);color:var(--bg,#fff);line-height:1.3}
 .cbi .cbpv{margin:10px 0 4px}
 .cbi .cbpv .xbar{margin:0}
 .cbl{display:block;margin-top:10px;font-size:.85rem;font-weight:600}
@@ -3930,8 +3931,13 @@ async function adminSetPlan(){var p=$('a_plan').value;
   if(cdirty&&!confirm('You have unsaved card changes. Setting the plan reloads the form. Continue?'))return;
   try{await rpc('admin_set_plan',{gid:editG,p:p});planMap[editG]=p;toast('Plan set to '+planName(p)+'.',true)}catch(e){toast(e.message,false)}render()}
 /* Base users cannot add custom buttons */
+var xUpFor='';
+function cbUpTap(pfx,k){var K=cbKind(k);
+  if(pfx!=='g'){toast('This guest is on XEND Base. Set their plan to Pro 1 above to add '+K[1]+'.',false);return}
+  if(!(wallet&&wallet.upgrade_fee)){toast('Ask the team about upgrading to XEND Pro 1.',false);return}
+  xUpFor=K[2]+' '+K[1];planUpgrade()}
 var cbSection1=cbSection;cbSection=function(pfx,links,ident){
-  if(curPlan(pfx)==='base')return '<div class="lk"><b>Custom buttons</b><p class="mut" style="margin:4px 0 8px">Custom buttons are part of XEND Pro 1. Upgrade to add ready-made buttons like these, and style them your way:</p><div class="cbpre cblock">'+CB_KINDS.map(function(k){return '<span><span>'+k[2]+'</span>'+esc(k[1])+'</span>'}).join('')+'</div>'+(pfx==='g'?planUpgradeBtn():'')+'</div>';
+  if(curPlan(pfx)==='base')return '<div class="lk"><b>Custom buttons</b><p class="mut" style="margin:4px 0 8px">Custom buttons are part of XEND Pro 1. Tap one to unlock it:</p><div class="cbpre cbup">'+CB_KINDS.map(function(k){return '<button type="button" onclick="cbUpTap(\''+pfx+'\',\''+k[0]+'\')"><i class="cbpro">PRO</i><span>'+k[2]+'</span>'+esc(k[1])+'</button>'}).join('')+'</div>'+(pfx==='g'?planUpgradeBtn():'')+'</div>';
   return cbSection1(pfx,links,ident)};
 /* admin: plan control on each card */
 function planCnt(pfx){return SOCK.filter(function(t){var e=$(pfx+'_on_'+t);return e&&e.checked}).length}
@@ -5928,14 +5934,14 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
 (function(){
   function fee(){return wallet&&wallet.upgrade_fee}
   function feats(){try{return PLANS.pro.feats}catch(e){return ['Unlimited social media buttons','Custom buttons','Card activity','Priority support']}}
-  function close(){var o=document.getElementById('xup');if(o)o.remove();document.documentElement.classList.remove('xsheet-on')}
+  function close(){xUpFor='';var o=document.getElementById('xup');if(o)o.remove();document.documentElement.classList.remove('xsheet-on')}
   window.xUpClose=close;
   planUpgrade=async function(){var f=fee();if(!f||!key||!wallet)return;if(planKey(wallet.plan)==='pro'){toast('You are already on XEND Pro 1.',true);return}
     try{var p=document.getElementById('pop');if(p&&p.dataset.up){delete p.dataset.up;p.innerHTML=''}}catch(e){}
     var bal=(mw&&mw.balance!=null)?Number(mw.balance):0;
     var o=document.getElementById('xup');if(!o){o=document.createElement('div');o.id='xup';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Upgrade to XEND Pro 1');o.addEventListener('click',function(e){if(e.target===o)close()});document.body.appendChild(o)}
     o.innerHTML='<div class="xs-card"><div class="xs-grab" aria-hidden="true"></div><button type="button" class="xs-x" onclick="xUpClose()" aria-label="Close">✕</button>'+
-      '<div class="card xact"><div class="xup-badge">XEND PRO 1</div><h2 style="margin:6px 0 4px">Unlock everything</h2><div class="xup-price">'+esc(mny(f))+'<span> one-time</span></div>'+
+      '<div class="card xact"><div class="xup-badge">XEND PRO 1</div><h2 style="margin:6px 0 4px">'+(xUpFor?'Unlock '+esc(xUpFor)+'<br><span style="font-size:.8em;font-weight:600">and everything in Pro 1</span>':'Unlock everything')+'</h2><div class="xup-price">'+esc(mny(f))+'<span> one-time</span></div>'+
       '<div class="xup-list">'+feats().map(function(x){return '<div>✓ '+esc(x)+'</div>'}).join('')+'</div>'+
       '<button type="button" class="go xakgo" id="xup_momo" onclick="xUpPay(\'momo\')">Pay with Mobile Money</button>'+
       '<button type="button" class="xakgo xup-card" id="xup_card" onclick="xUpPay(\'card\')">Pay with card</button>'+
@@ -5946,7 +5952,7 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
     document.querySelectorAll('#xup button').forEach(function(x){x.disabled=true});if(b)b.textContent='Opening secure payment…';
     try{var r=await payCall({action:'upgrade',k:key,pin:wpin,method:method});sv('xc-payref',{ref:r.reference,t:Date.now(),kind:'upgrade'});location.assign(r.url)}
     catch(e){document.querySelectorAll('#xup button').forEach(function(x){x.disabled=false});if(b)b.textContent=b0;toast(e.message,false)}};
-  planUpgradeBtn=function(){var f=fee();return f?'<button class="go" style="width:100%;margin-top:8px" onclick="planUpgrade()">Upgrade to XEND Pro 1 · '+esc(mny(f))+'</button><p class="mut" style="margin:6px 0 0">Pay with Mobile Money or card. Unlocks straight away.</p>':'<p class="mut" style="margin:8px 0 0">Ask the team about upgrading.</p>'};
+  planUpgradeBtn=function(){var f=fee();return f?'<button class="go" style="width:100%;margin-top:8px" onclick="xUpFor=null;planUpgrade()">Upgrade to XEND Pro 1 · '+esc(mny(f))+'</button><p class="mut" style="margin:6px 0 0">Pay with Mobile Money or card. Unlocks straight away.</p>':'<p class="mut" style="margin:8px 0 0">Ask the team about upgrading.</p>'};
   /* coming back from Paystack */
   var pr=payResolve;payResolve=async function(){var ref=payRef;if(!ref||ref.indexOf('xu')!==0)return pr.apply(this,arguments);payRef=null;
     payShow('<div class="pulse" aria-hidden="true">…</div><h2>Confirming your upgrade</h2><p class="mut">This takes a few seconds.</p>');
