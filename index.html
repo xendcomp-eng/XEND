@@ -90,6 +90,14 @@ html body .xwait{text-align:center}html body .xwait .pulse{display:none}html bod
 @keyframes xbreathe{0%,100%{box-shadow:0 0 0 0 rgba(200,70,26,.55);transform:scale(1)}50%{box-shadow:0 0 0 10px rgba(200,70,26,0);transform:scale(1.05)}}
 button.xbreathe{border-color:#c8461a!important;color:#c8461a!important;font-weight:700;animation:xbreathe 1.8s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){button.xbreathe{animation:none;box-shadow:0 0 0 3px rgba(200,70,26,.35)}}
+
+/* PIN lock pop-up and lost-card owner login */
+#xlock{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+#xlock .xlk-c{background:#111;color:#fff;border-radius:24px;padding:26px 22px;max-width:360px;width:100%;text-align:center}
+#xlock h2{margin:6px 0 8px;font-size:1.3rem;color:#fff!important}#xlock p{margin:0 0 8px;color:#ddd}
+#xlock .xlk-i{font-size:2rem}#xlock .xlk-t{font-size:2.6rem;font-weight:800;letter-spacing:1px;margin:10px 0;color:#ffc400;font-variant-numeric:tabular-nums}
+#xlock .xlk-s{font-size:.9rem;color:#aaa}#xlock button{width:100%;margin-top:12px;background:#fff;color:#111;border-color:#fff}#xlock .xlk-r{background:#ffc400;border-color:#ffc400}
+.xlost .xl-own{display:block;margin:12px auto 0;background:none;border:1.5px solid currentColor;font-size:.9rem;padding:8px 16px;border-radius:999px;opacity:.85}
 </style>
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
@@ -6013,6 +6021,50 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
   var tk=qrTick;qrTick=function(){var s=Math.max(0,Math.ceil((qrEnd-Date.now())/1000));
     if(s<=0&&$('qrleft')){qrClose();toast('QR hidden. Tap Show my QR to show it again.',true);return}
     return tk.apply(this,arguments)};
+})();
+
+/* ---- PIN tries: the server decides (3 free tries, then 1 min, 5 min, 15 min, 1 h, then 24 h each).
+   The phone only explains it: tries left after a wrong PIN, and a live countdown while locked. ---- */
+(function(){
+  /* the old on-phone limit is replaced by the server's */
+  pinLeft=function(){return 0};pinFail=function(){};
+  var LK={};               // who -> lock end (ms)
+  function who(n,a){return n==='wallet'?'k:'+String(a&&a.k||''):'u:'+String(a&&a.n||'').trim().toLowerCase()}
+  function fmt(s){s=Math.max(0,Math.ceil(s));if(s>=3600){var h=Math.floor(s/3600),m=Math.ceil((s%3600)/60);if(m===60){h++;m=0}return h+' h'+(m?' '+m+' min':'')}
+    return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
+  var tm=null;
+  window.xLockReset=function(){xLockClose();try{if(tappedKey&&/^[0-9a-f]{32}$/.test(String(tappedKey))&&typeof fpForBracelet==='function')fpForBracelet(tappedKey);else fpOpen()}catch(e){try{fpOpen()}catch(e2){}}};
+  window.xLockClose=function(){var d=document.getElementById('xlock');if(d)d.remove();clearInterval(tm);tm=null};
+  function lockShow(until){
+    xLockClose();var d=document.createElement('div');d.id='xlock';d.setAttribute('role','alertdialog');d.setAttribute('aria-live','polite');
+    d.innerHTML='<div class="xlk-c"><div class="xlk-i" aria-hidden="true">\uD83D\uDD12</div><h2>Too many wrong PINs</h2>'+
+      '<p>For your safety, logging in is paused on this bracelet.</p><div class="xlk-t" id="xlkt"></div><p class="xlk-s">Try again when the timer ends, or reset your PIN by email.</p>'+
+      '<button type="button" class="xlk-r" onclick="xLockReset()">Reset PIN by email</button><button type="button" onclick="xLockClose()">OK</button></div>';
+    document.body.appendChild(d);
+    function tick(){var l=(until-Date.now())/1000,e=document.getElementById('xlkt');if(!e){clearInterval(tm);return}
+      if(l<=0){xLockClose();toast('You can try your PIN again now.',true);return}e.textContent=fmt(l)}
+    tick();tm=setInterval(tick,1000)}
+  function after(info,key){
+    if(!info)return;
+    if(info.wait>0){var u=Date.now()+info.wait*1000;LK[key]=u;lockShow(u);return}
+    var l=info.left;
+    setTimeout(function(){toast(l>0?(l+(l===1?' try':' tries')+' left before you have to wait.'):'One more wrong PIN and you will have to wait.',false)},900)}
+  var rp=rpc;rpc=async function(n,a){
+    var login=(n==='wallet'&&a&&a.pin_!=null&&!(wallet&&a.pin_===wpin&&wpin))||((n==='claim_login'||n==='guest_login')&&a&&a.pin_!=null);
+    if(!login)return rp.apply(this,arguments);
+    var k=who(n,a);
+    if(LK[k]&&LK[k]>Date.now()){lockShow(LK[k]);return n==='wallet'?null:{ok:false,text:'Too many wrong PINs. Try again when the timer ends.'}}
+    var r=await rp.apply(this,arguments);
+    try{
+      if(n==='wallet'){if(r){delete LK[k]}else{var st=await rp('pin_status',{k:a.k});after(st,k)}}
+      else if(r&&r.ok){delete LK[k]}
+      else if(r&&(r.wait!=null||r.left!=null)){if(r.wait>0)r.text='Too many wrong PINs. Try again when the timer ends.';after({wait:r.wait||0,left:r.left},k)}
+    }catch(e){}
+    return r};
+
+  /* a bracelet reported lost: a small login for its owner */
+  var lb=lostBanner;lostBanner=function(m){var h=lb.apply(this,arguments);
+    return h.replace(/<\/div>\s*$/,'<button type="button" class="xl-own" onclick="xBtn(\'c_login\')">I\u2019m the owner \u2013 Log in</button></div>')};
 })();
 </script>
 </body>
