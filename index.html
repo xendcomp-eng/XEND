@@ -1316,6 +1316,29 @@ input,select,textarea{background:var(--field);border-color:var(--field-edge);-we
 a.xbar:hover{filter:brightness(1.12)}
 .xbar img{width:22px;height:22px;border-radius:6px;object-fit:cover;flex:none}
 html[data-w="xs"] .xbar{font-size:.88rem;padding:10px 12px}
+button.xbar{font-family:inherit;cursor:pointer}
+.xbar .xbe{font-size:1.25rem;line-height:1;flex:none}
+.xbar .xbt{display:flex;flex-direction:column;align-items:center;line-height:1.25}
+.xbar .xbt small{font-weight:500;font-size:.78rem;opacity:.8;margin-top:2px}
+.cbpre{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:0 0 10px}
+.cbpre button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;min-height:64px;font-size:.8rem;line-height:1.2;text-align:center}
+.cbpre button span,.cblock>span>span{font-size:1.3rem}
+.cblock>span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;min-height:64px;font-size:.8rem;line-height:1.2;text-align:center;border:1px dashed rgba(148,163,184,.45);border-radius:var(--radius-md);opacity:.7}
+.cbi .cbpv{margin:10px 0 4px}
+.cbi .cbpv .xbar{margin:0}
+.cbl{display:block;margin-top:10px;font-size:.85rem;font-weight:600}
+.cbl input:not([type=color]),.cbl select{display:block;width:100%;margin-top:4px;font-weight:400}
+.cbemo{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cbemo button{min-width:40px;min-height:40px;padding:4px 8px;font-size:1.1rem}
+.cbemo button:first-child{font-size:.8rem}
+.cbemo button.sel,.cbseg button.sel{outline:2px solid var(--acc);outline-offset:1px}
+.cbseg{display:flex;gap:6px;margin-top:6px}
+.cbseg button{flex:1}
+.cbcol{gap:12px;align-items:flex-end;margin-top:10px;flex-wrap:wrap}
+.cbcol label{display:flex;flex-direction:column;font-size:.85rem;font-weight:600;gap:4px}
+.cbsw{position:relative;display:block;width:56px;height:40px;border-radius:10px;border:1px solid rgba(148,163,184,.55);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6);overflow:hidden}
+.cbsw input[type=color]{position:absolute!important;inset:0;width:100%!important;height:100%!important;opacity:0;cursor:pointer;border:0;padding:0;margin:0}
+.cberr{color:#f87171;font-size:.82rem;margin:6px 0 0}
 
 /* ---- popups: always centred and compact, sized from the real visible screen ---- */
 html #pop, html #ordm, html #cmpm { align-items: center !important; justify-content: center !important;
@@ -1811,22 +1834,107 @@ function cardLost(sent,got){var cnt=function(a,t){return (a||[]).filter(function
   if(cnt(sent,'bio')&&!cnt(got,'bio'))bad.push('bio');
   if(cnt(sent,'cbtn')>cnt(got,'cbtn'))bad.push('custom buttons');
   return bad.length?'Saved, but the server dropped your '+bad.join(' and ')+'. The database function save_links / admin_save_links must be updated (send the SQL of both functions to be patched).':''}
-/* personal custom buttons on a business card (stored as links items t:cbtn) */
+/* personal custom buttons on a business card (stored as links items t:cbtn)
+   v2: premade presets (Call, WhatsApp, Pay, Book, Menu, CV, Shop, Event, Directions, Email, Custom link)
+   plus full customisation: label, subtitle, icon (emoji or picture), style, colours, order. */
 var cbd={};
-function cbParse(l){try{var o=JSON.parse(l.v);return o&&typeof o==='object'?{id:String(o.id||''),t:String(o.t||''),u:String(o.u||''),i:String(o.i||'')}:null}catch(e){return null}}
+var CB_KINDS=[
+  ['call','Call me','📞','Phone number, e.g. 024 123 4567'],
+  ['whatsapp','WhatsApp me','💬','WhatsApp number, e.g. 024 123 4567'],
+  ['pay','Pay me','💳','MoMo number, or a payment link (https://…)'],
+  ['book','Book me','📅','Booking or calendar link (https://…)'],
+  ['menu','My menu','📋','Link to your menu, price list or portfolio'],
+  ['cv','Download my CV','📄','Link to your CV file (Google Drive, Dropbox…)'],
+  ['shop','Visit my shop','🛍️','Link to your store or product page'],
+  ['event','Join my event','🎟️','Event page or RSVP form link'],
+  ['map','Directions','📍','Google Maps link, or type the address'],
+  ['email','Email me','✉️','Your email address'],
+  ['link','Custom link','🔗','Any link (https://…) or a phone number']];
+var CB_EMO=['📞','💬','💳','📅','📋','📄','🛍️','🎟️','📍','✉️','🔗','⭐','🎵','🎬','📸','🍽️','💼','🎓','🏠','🚗','💡','🎁','❤️','🔥'];
+var CB_STY=[['solid','Solid'],['outline','Outline'],['soft','Soft']];
+function cbKind(k){for(var n=0;n<CB_KINDS.length;n++)if(CB_KINDS[n][0]===k)return CB_KINDS[n];return CB_KINDS[CB_KINDS.length-1]}
+function cbHex(v){v=String(v||'');return /^#[0-9a-fA-F]{6}$/.test(v)?v:''}
+function cbParse(l){try{var o=JSON.parse(l.v);if(!o||typeof o!=='object')return null;
+  var k=cbKind(String(o.k||'link'))[0],s=String(o.s||'solid');
+  return {id:String(o.id||''),t:String(o.t||''),u:String(o.u||''),i:String(o.i||''),k:k,
+    r:String(o.r||o.u||''),m:String(o.m||''),sub:String(o.sub||''),e:String(o.e!=null?o.e:''),
+    c:cbHex(o.c),f:cbHex(o.f),s:/^(solid|outline|soft)$/.test(s)?s:'solid'}}catch(e){return null}}
+/* turn what the user typed into the link the button opens */
+function cbDigits(v){var d=String(v||'').replace(/\D/g,'');if(d.charAt(0)==='0')d='233'+d.slice(1);return d}
+function cbEnc(s){return encodeURIComponent(s).replace(/'/g,'%27')}
+function cbIsUrl(v){return /^https?:\/\/\S+$/i.test(String(v||'').trim())}
+function cbBuild(x){var r=String(x.r||'').trim();if(!r)return '';
+  switch(x.k){
+    case 'call':var n=r.replace(/[^\d+]/g,'');return n.length>=7?'tel:'+n:'';
+    case 'whatsapp':if(cbIsUrl(r))return r;var d=cbDigits(r);if(d.length<9)return '';var m=String(x.m||'').trim();return 'https://wa.me/'+d+(m?'?text='+cbEnc(m):'');
+    case 'email':return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r)?'mailto:'+r:'';
+    case 'pay':return cbIsUrl(r)?r:'';                       /* a MoMo number is copied, not opened */
+    case 'map':if(cbIsUrl(r))return r;return 'https://www.google.com/maps/search/?api=1&query='+cbEnc(r);
+    default:return xlink(r)}}
+function cbBad(x){var r=String(x.r||'').trim();if(!r)return '';
+  if(x.k==='pay'&&!cbIsUrl(r))return String(r).replace(/[^\d+]/g,'').length>=9?'':'Pay me: enter a MoMo number or a payment link that starts with https://';
+  return cbBuild(x)?'':cbKind(x.k)[1]+': this does not look right. '+cbKind(x.k)[3]+'.'}
+/* the button as visitors see it */
+function cbStyle(x){var c=cbHex(x.c),f=cbHex(x.f);
+  if(x.s==='outline')return 'background:transparent;border:2px solid '+(c||'var(--acc)')+';color:'+(f||c||'var(--acc)');
+  if(x.s==='soft')return 'background:'+(c?c+'2b':'rgba(148,163,184,.18)')+';border:1px solid '+(c?c+'55':'rgba(148,163,184,.3)')+';color:'+(f||c||'inherit');
+  return (c?'background:'+c+';':'')+(f?'color:'+f+';':'')}
+function cbBarHtml(x){var ic=okData(x.i)?'<img src="'+esc(x.i)+'" alt="">':(x.e?'<span class="xbe" aria-hidden="true">'+esc(x.e)+'</span>':''),
+    txt='<span class="xbt"><span>'+esc(x.t||'')+'</span>'+(x.sub?'<small>'+esc(x.sub)+'</small>':'')+'</span>',
+    st=' style="'+cbStyle(x)+'"',inner=ic+txt;
+  if(x.k==='pay'&&!cbIsUrl(x.r)&&String(x.r||'').replace(/[^\d+]/g,'').length>=9)
+    return '<button type="button" class="xbar"'+st+' data-v="'+esc(String(x.r).trim())+'" onclick="cbCopy(this)">'+inner+'</button>';
+  var h=x.u?xlink(x.u):'';
+  return h?'<a class="xbar"'+st+' href="'+esc(h)+'" target="_blank" rel="noopener">'+inner+'</a>':'<div class="xbar"'+st+'>'+inner+'</div>'}
+function cbCopy(el){var v=el.getAttribute('data-v')||'';
+  var done=function(){toast('MoMo number copied: '+v,true)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(done,function(){prompt('MoMo number',v)});
+  else{prompt('MoMo number',v)}}
+/* editor */
 function cbInit(pfx,links,ident){if(!cbd[pfx]||cbd[pfx].ident!==ident){cbd[pfx]={ident:ident,a:(links||[]).filter(function(l){return l.t==='cbtn'}).map(cbParse).filter(Boolean)}}return cbd[pfx].a}
-function cbHtml(pfx){var a=cbd[pfx].a;
-  return a.map(function(x,n){var im=okData(x.i);
-    return '<div class="item"><div class="row sp"><b>Button '+(n+1)+'</b><button type="button" class="bad" style="min-height:38px" onclick="cbDel(\''+pfx+'\','+n+')">Remove</button></div>'+
-    '<input style="width:100%;margin-top:8px" maxlength="40" placeholder="Label, e.g. Book me" value="'+esc(x.t)+'" oninput="cbSet(\''+pfx+'\','+n+',\'t\',this.value)">'+
-    '<input style="width:100%;margin-top:8px" maxlength="300" autocapitalize="none" placeholder="Link: https://\u2026 or a phone number" value="'+esc(x.u)+'" oninput="cbSet(\''+pfx+'\','+n+',\'u\',this.value)">'+
-    '<div class="row" style="margin-top:8px;align-items:center">'+(im?'<img src="'+esc(x.i)+'" alt="" style="width:40px;height:40px;border-radius:10px;object-fit:cover">':'<span class="mut" style="font-size:.85rem">No picture</span>')+
-    '<button type="button" onclick="$(\'cbf_'+pfx+n+'\').click()">'+(im?'Change picture':'Add picture (optional)')+'</button>'+(im?'<button type="button" class="bad" onclick="cbSet(\''+pfx+'\','+n+',\'i\',\'\',1)">Remove picture</button>':'')+
-    '<input type="file" id="cbf_'+pfx+n+'" accept="image/*" hidden onchange="cbPick(\''+pfx+'\','+n+',this)"></div></div>'}).join('')}
+function cbQ(pfx){return '\''+pfx+'\''}
+function cbHtml(pfx){var a=cbd[pfx].a,P=cbQ(pfx);
+  if(!a.length)return '<p class="mut" style="margin:4px 0">No custom buttons yet. Tap a ready-made one above, or add your own.</p>';
+  return a.map(function(x,n){var im=okData(x.i),K=cbKind(x.k),bad=cbBad(x);
+    var on=function(f,v){return 'cbSet('+P+','+n+',\''+f+'\','+v+')'};
+    return '<div class="item cbi"><div class="row sp"><b>Button '+(n+1)+'</b><span class="row" style="gap:6px">'+
+      '<button type="button" style="min-height:38px;min-width:38px"'+(n?'':' disabled')+' aria-label="Move up" onclick="cbMove('+P+','+n+',-1)">↑</button>'+
+      '<button type="button" style="min-height:38px;min-width:38px"'+(n<a.length-1?'':' disabled')+' aria-label="Move down" onclick="cbMove('+P+','+n+',1)">↓</button>'+
+      '<button type="button" class="bad" style="min-height:38px" onclick="cbDel('+P+','+n+')">Remove</button></span></div>'+
+    '<div class="cbpv" id="cbpv_'+pfx+n+'">'+cbBarHtml(cbPrevObj(x))+'</div>'+
+    '<label class="cbl">Type<select onchange="'+on('k','this.value')+';cbPaint('+P+')">'+CB_KINDS.map(function(k){return '<option value="'+k[0]+'"'+(k[0]===x.k?' selected':'')+'>'+k[2]+' '+k[1]+'</option>'}).join('')+'</select></label>'+
+    '<label class="cbl">Button text<input maxlength="40" placeholder="'+esc(K[1])+'" value="'+esc(x.t)+'" oninput="'+on('t','this.value')+'"></label>'+
+    '<label class="cbl">Small line under it (optional)<input maxlength="60" placeholder="e.g. Mon–Sat, 8am–6pm" value="'+esc(x.sub)+'" oninput="'+on('sub','this.value')+'"></label>'+
+    '<label class="cbl">'+(x.k==='call'||x.k==='whatsapp'?'Number':x.k==='email'?'Email':x.k==='map'?'Location':x.k==='pay'?'MoMo number or link':'Link')+
+      '<input maxlength="300" autocapitalize="none" placeholder="'+esc(K[3])+'" value="'+esc(x.r)+'" oninput="'+on('r','this.value')+'" onchange="cbPaint('+P+')"'+(x.k==='call'||x.k==='whatsapp'||(x.k==='pay'&&!cbIsUrl(x.r))?' inputmode="tel"':x.k==='email'?' inputmode="email"':'')+'></label>'+
+    (bad?'<p class="cberr">'+esc(bad)+'</p>':'')+
+    (x.k==='pay'&&!cbIsUrl(x.r)?'<p class="mut" style="margin:4px 0 0;font-size:.82rem">Visitors tap it to copy your MoMo number. Put the account name in the small line.</p>':'')+
+    (x.k==='whatsapp'?'<label class="cbl">Ready message (optional)<input maxlength="200" placeholder="Hi! I got your card from your XEND bracelet." value="'+esc(x.m)+'" oninput="'+on('m','this.value')+'"></label>':'')+
+    '<div class="cbl">Icon<div class="cbemo">'+
+      '<button type="button" class="'+(!x.e&&!im?'sel':'')+'" onclick="cbSet('+P+','+n+',\'e\',\'\',1);cbSet('+P+','+n+',\'i\',\'\',1)">None</button>'+
+      CB_EMO.map(function(e){return '<button type="button" class="'+(!im&&x.e===e?'sel':'')+'" data-e="'+esc(e)+'" onclick="cbEmo('+P+','+n+',this)">'+e+'</button>'}).join('')+
+      '</div><div class="row" style="margin-top:8px;align-items:center">'+(im?'<img src="'+esc(x.i)+'" alt="" style="width:40px;height:40px;border-radius:10px;object-fit:cover">':'')+
+      '<button type="button" onclick="$(\'cbf_'+pfx+n+'\').click()">'+(im?'Change picture':'Use my own picture')+'</button>'+(im?'<button type="button" class="bad" onclick="cbSet('+P+','+n+',\'i\',\'\',1)">Remove picture</button>':'')+
+      '<input type="file" id="cbf_'+pfx+n+'" accept="image/*" hidden style="display:none" onchange="cbPick('+P+','+n+',this)"></div></div>'+
+    '<div class="cbl">Style<div class="cbseg">'+CB_STY.map(function(s){return '<button type="button" class="'+(x.s===s[0]?'sel':'')+'" onclick="cbSet('+P+','+n+',\'s\',\''+s[0]+'\',1)">'+s[1]+'</button>'}).join('')+'</div></div>'+
+    '<div class="row cbcol"><label>Button colour<span class="cbsw" style="background:'+(x.c||'#1f2937')+'"><input type="color" value="'+(x.c||'#1f2937')+'" oninput="this.parentNode.style.background=this.value;'+on('c','this.value')+'" onchange="cbPaint('+P+')"></span></label>'+
+      '<label>Text colour<span class="cbsw" style="background:'+(x.f||'#ffffff')+'"><input type="color" value="'+(x.f||'#ffffff')+'" oninput="this.parentNode.style.background=this.value;'+on('f','this.value')+'" onchange="cbPaint('+P+')"></span></label>'+
+      (x.c||x.f?'<button type="button" onclick="cbSet('+P+','+n+',\'c\',\'\');cbSet('+P+','+n+',\'f\',\'\',1)">Card colours</button>':'')+'</div>'+
+    '</div>'}).join('')}
+function cbPrevObj(x){var o={};for(var k in x)o[k]=x[k];if(!String(o.t||'').trim())o.t=cbKind(o.k)[1];o.u=cbBuild(o);return o}
+function cbPresets(pfx){var P=cbQ(pfx);
+  return '<div class="cbpre">'+CB_KINDS.map(function(k){return '<button type="button" onclick="cbAdd('+P+',\''+k[0]+'\')"><span>'+k[2]+'</span>'+esc(k[1])+'</button>'}).join('')+'</div>'}
 function cbPaint(pfx){var e=$(pfx+'_cb');if(e)e.innerHTML=cbHtml(pfx);cdirty=true}
-function cbAdd(pfx){var a=cbd[pfx].a;if(a.length>=6){toast('Up to 6 custom buttons.',false);return}a.push({id:'b'+Date.now().toString(36),t:'',u:'',i:''});cbPaint(pfx)}
+function cbAdd(pfx,k){var a=cbd[pfx].a;if(a.length>=6){toast('Up to 6 custom buttons.',false);return}
+  var K=cbKind(k||'link');a.push({id:'b'+Date.now().toString(36),k:K[0],t:K[1],sub:'',r:'',m:'',u:'',i:'',e:K[2],s:'solid',c:'',f:''});cbPaint(pfx);
+  setTimeout(function(){var el=$('cbpv_'+pfx+(a.length-1));if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'center'})},30)}
 function cbDel(pfx,n){cbd[pfx].a.splice(n,1);cbPaint(pfx)}
-function cbSet(pfx,n,f,v,repaint){var x=cbd[pfx].a[n];if(!x)return;x[f]=v;cdirty=true;if(repaint)cbPaint(pfx)}
+function cbMove(pfx,n,d){var a=cbd[pfx].a,m=n+d;if(m<0||m>=a.length)return;var t=a[n];a[n]=a[m];a[m]=t;cbPaint(pfx)}
+function cbEmo(pfx,n,b){cbSet(pfx,n,'i','');cbSet(pfx,n,'e',b.getAttribute('data-e')||'',1)}
+function cbSet(pfx,n,f,v,repaint){var x=cbd[pfx].a[n];if(!x)return;
+  if(f==='k'){var old=cbKind(x.k),K=cbKind(v);if(!String(x.t||'').trim()||x.t===old[1])x.t=K[1];if(!x.e||x.e===old[2])x.e=K[2]}
+  x[f]=v;cdirty=true;if(repaint){cbPaint(pfx);return}
+  var p=$('cbpv_'+pfx+n);if(p)p.innerHTML=cbBarHtml(cbPrevObj(x))}
 function cbPick(pfx,n,inp){var f=inp.files&&inp.files[0];inp.value='';if(!f)return;
   if(!/^image\//.test(f.type)){toast('Choose an image file.',false);return}
   var img=new Image(),u=URL.createObjectURL(f);
@@ -1834,9 +1942,15 @@ function cbPick(pfx,n,inp){var f=inp.files&&inp.files[0];inp.value='';if(!f)retu
     x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S,S);URL.revokeObjectURL(u);cbSet(pfx,n,'i',c.toDataURL('image/png'),1)};
   img.onerror=function(){URL.revokeObjectURL(u);toast('Could not read that image.',false)};img.src=u}
 function cbSection(pfx,links,ident){cbInit(pfx,links,ident);
-  return '<div class="lk"><b>Custom buttons</b><p class="mut" style="margin:4px 0 8px">Full-width buttons shown under your bio. Each has a label, a link and an optional picture.</p><div id="'+pfx+'_cb">'+cbHtml(pfx)+'</div><button type="button" class="go" style="width:100%;margin-top:8px" onclick="cbAdd(\''+pfx+'\')">+ Add custom button</button></div>'}
+  return '<div class="lk"><b>Custom buttons</b><p class="mut" style="margin:4px 0 8px">Full-width buttons shown under your bio, up to 6. Tap a ready-made one, then change anything: text, icon, colours and style.</p>'+
+    cbPresets(pfx)+'<div id="'+pfx+'_cb">'+cbHtml(pfx)+'</div></div>'}
 var linksForm0=linksForm;linksForm=function(pfx,links,ident){return linksForm0(pfx,links,ident)+cbSection(pfx,links,ident)};
-var readLinks0=readLinks;readLinks=function(pfx){var r=readLinks0(pfx);(cbd[pfx]?cbd[pfx].a:[]).forEach(function(x){var t=String(x.t||'').trim().slice(0,40);if(!t)return;r.push({t:'cbtn',v:JSON.stringify({id:String(x.id||'').slice(0,20),t:t,u:String(x.u||'').trim().slice(0,300),i:okData(x.i)?x.i:''}),on:true})});return r};
+var readLinks0=readLinks;readLinks=function(pfx){var r=readLinks0(pfx);(cbd[pfx]?cbd[pfx].a:[]).forEach(function(x){var t=String(x.t||'').trim().slice(0,40);if(!t)return;
+  var raw=String(x.r||'').trim().slice(0,300),u=cbBuild({k:x.k,r:raw,m:x.m});
+  if(x.k==='pay'&&!cbIsUrl(raw)){var d=raw.replace(/[^\d+]/g,'');u=d.length>=7&&d.length<=20?d:''}
+  r.push({t:'cbtn',v:JSON.stringify({id:String(x.id||'').slice(0,20),t:t,u:u.slice(0,300),i:okData(x.i)?x.i:'',
+    k:cbKind(x.k)[0],r:raw,m:String(x.m||'').trim().slice(0,200),sub:String(x.sub||'').trim().slice(0,60),e:String(x.e||'').slice(0,16),
+    c:cbHex(x.c),f:cbHex(x.f),s:/^(solid|outline|soft)$/.test(x.s)?x.s:'solid'}),on:true})});return r};
 /* ---- guest chat: event-only, messages vanish, location is a one-time pin ---- */
 var chatOpen=false,chatTo='',chatMsgs=[],chatPeople=[],chatMe='',chatTimer=null,chatBusy=false,chatOk=[],chatReqs=[],chatPend=[],tappedKey=null,tapCtl=null,reqN=0,chatNoteAt=0,chatMode='private',chatQ='',chatView='list',chatSeen=ld('fb-seen')||{},chatKnown=null;
 function cM(){return FX.msg_cost!=null?Number(FX.msg_cost):1}
@@ -2280,7 +2394,7 @@ function xCustIcon(b){var h=b.u?xlink(b.u):'',has=okData(b.i),
 /* front page: name, title/company, BIO, custom bars, social icons, buttons */
 function vCardView(c){var L=c.links||[],ok=function(t){return L.filter(function(l){return l.t===t&&l.on&&String(l.v||'').trim()})[0]},t=ok('title'),bio=ok('bio'),ph=photoOf(L),by={};L.forEach(function(l){by[l.t]=l});
   var ic=PL.filter(function(p){var l=by[p[0]];return p[0]!=='title'&&p[0]!=='bio'&&l&&l.on&&String(l.v||'').trim()}).map(function(p){return xTile(p[0],p[1],hrefOf(p[0],by[p[0]].v))}).join(''),
-  cs=xCust(),bars=cs.filter(function(x){return x.k==='bar'&&String(x.t||'').trim()}).map(xBarHtml).join('')+L.filter(function(l){return l.t==='cbtn'&&l.on}).map(cbParse).filter(function(x){return x&&x.t.trim()}).map(xBarHtml).join(''),
+  cs=xCust(),bars=cs.filter(function(x){return x.k==='bar'&&String(x.t||'').trim()}).map(xBarHtml).join('')+L.filter(function(l){return l.t==='cbtn'&&l.on}).map(cbParse).filter(function(x){return x&&x.t.trim()}).map(cbBarHtml).join(''),
   cic=cs.filter(function(x){return x.k==='icon'&&(String(x.t||'').trim()||okData(x.i))}).map(xCustIcon).join('');
   return '<div class="card" style="text-align:center"><div class="ph" style="width:104px;height:104px;margin:0 auto 12px">'+phHtml(ph)+'</div><h2 style="font-size:1.6rem;margin:0 0 4px">'+esc(c.name)+'</h2>'+(t?'<p class="mut" style="margin:0 0 6px">'+esc(t.v)+'</p>':'')+
   (bio?'<p class="xbio">'+esc(bio.v)+'</p>':'')+(bars?'<div class="xbars">'+bars+'</div>':'')+
@@ -3817,7 +3931,7 @@ async function adminSetPlan(){var p=$('a_plan').value;
   try{await rpc('admin_set_plan',{gid:editG,p:p});planMap[editG]=p;toast('Plan set to '+planName(p)+'.',true)}catch(e){toast(e.message,false)}render()}
 /* Base users cannot add custom buttons */
 var cbSection1=cbSection;cbSection=function(pfx,links,ident){
-  if(curPlan(pfx)==='base')return '<div class="lk"><b>Custom buttons</b><p class="mut" style="margin:4px 0 0">Custom buttons are part of XEND Pro 1.</p>'+(pfx==='g'?planUpgradeBtn():'')+'</div>';
+  if(curPlan(pfx)==='base')return '<div class="lk"><b>Custom buttons</b><p class="mut" style="margin:4px 0 8px">Custom buttons are part of XEND Pro 1. Upgrade to add ready-made buttons like these, and style them your way:</p><div class="cbpre cblock">'+CB_KINDS.map(function(k){return '<span><span>'+k[2]+'</span>'+esc(k[1])+'</span>'}).join('')+'</div>'+(pfx==='g'?planUpgradeBtn():'')+'</div>';
   return cbSection1(pfx,links,ident)};
 /* admin: plan control on each card */
 function planCnt(pfx){return SOCK.filter(function(t){var e=$(pfx+'_on_'+t);return e&&e.checked}).length}
