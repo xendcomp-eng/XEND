@@ -5701,9 +5701,16 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
     var el=[].slice.call(document.querySelectorAll('#pin')).filter(function(e){return e.offsetWidth||e.offsetHeight})[0]||$('pin');
     var p=String(el&&el.value||'').trim();if(!p){say('Enter your PIN.',false);return render()}
     var k=(card&&/^[0-9a-f]{32}$/.test(String(tappedKey||'')))?tappedKey:key;
-    if(!k){say('Tap your bracelet again, then enter your PIN.',false);return render()}
-    busyW=true;key=k;wpin=p;
-    try{wallet=await rpc('wallet',{k:k,pin_:p});
+    busyW=true;
+    try{
+      /* card opened from a personal link (no bracelet code on the page): log in with the link's username */
+      if(!k&&card&&card.path){var un=String(card.path).split('/')[0];
+        var r;try{r=await rpc('claim_login',{n:un,pin_:p})}catch(e){if(/claim_login|schema cache|Could not find/i.test(e.message))r=await rpc('guest_login',{n:un,pin_:p});else throw e}
+        if(!r||!r.ok){busyW=false;say((r&&r.text)||'Wrong PIN.',false);return render()}
+        k=r.token}
+      if(!k){busyW=false;say('Tap your bracelet again, then enter your PIN.',false);return render()}
+      key=k;wpin=p;
+      wallet=await rpc('wallet',{k:k,pin_:p});
       if(wallet){wmode='open';sv('fb-guest',{k:k,pin:p});if(!window.__xBooted)lastIn={k:k,p:p,t:Date.now()}}
       else{var st=null;try{st=await rpc('pin_status',{k:k})}catch(e){}
         if(!st)say('We could not find this bracelet\u2019s account. Close this page, tap your bracelet again and retry.',false);
