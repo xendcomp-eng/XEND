@@ -1,7 +1,7 @@
 -- Stricter PIN tries (per bracelet, on the server):
 -- 3 free tries, then 1 min, 5 min, 15 min, 1 hour, then 24 hours for every further wrong PIN.
 -- Tries made while locked are refused and not counted. Only a correct PIN resets the count.
--- No one can lift a lock early: PIN resets (email or admin) no longer clear it.
+-- Only the email PIN reset lifts a lock early; admin Reset PIN does not.
 create or replace function public._pin_lock_for(f integer)
 returns timestamptz language sql stable set search_path to 'public' as $$
   select case when f <= 3 then null
@@ -60,7 +60,7 @@ begin
   return jsonb_build_object('ok',true,'text','OK','token',g.token);
 end $$;
 
--- resets keep any lock in place
+-- admin reset keeps any lock in place; the email reset (below) lifts it
 create or replace function public.admin_pin_reset(gid uuid)
 returns jsonb language plpgsql security definer set search_path to 'public' as $$
 declare n text;
@@ -88,7 +88,7 @@ begin
     update public.xc_pin_resets set tries = tries + 1 where id = r.id;
     return jsonb_build_object('ok',false,'text','That code is wrong. '||greatest(4 - r.tries,0)||' tries left.'); end if;
   update public.xc_pin_resets set used = true where guest_id = g.id and not used;
-  update public.xc_guests set pin = p_new, pin_temp = false where id = g.id;
+  update public.xc_guests set pin = p_new, pin_temp = false, fails = 0, locked_until = null where id = g.id;
   return jsonb_build_object('ok',true,'token',g.token,'name',g.name);
 end $$;
 

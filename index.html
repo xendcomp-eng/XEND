@@ -96,7 +96,7 @@ button.xbreathe{border-color:#c8461a!important;color:#c8461a!important;font-weig
 #xlock .xlk-c{background:#111;color:#fff;border-radius:24px;padding:26px 22px;max-width:360px;width:100%;text-align:center}
 #xlock h2{margin:6px 0 8px;font-size:1.3rem;color:#fff!important}#xlock p{margin:0 0 8px;color:#ddd}
 #xlock .xlk-i{font-size:2rem}#xlock .xlk-t{font-size:2.6rem;font-weight:800;letter-spacing:1px;margin:10px 0;color:#ffc400;font-variant-numeric:tabular-nums}
-#xlock .xlk-s{font-size:.9rem;color:#aaa}#xlock button{width:100%;margin-top:12px;background:#fff;color:#111;border-color:#fff}
+#xlock .xlk-s{font-size:.9rem;color:#aaa}#xlock button{width:100%;margin-top:12px;background:#fff;color:#111;border-color:#fff}#xlock .xlk-r{background:#ffc400;border-color:#ffc400}
 .xlost .xl-own{display:block;margin:12px auto 0;background:none;border:1.5px solid currentColor;font-size:.9rem;padding:8px 16px;border-radius:999px;opacity:.85}
 </style>
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -6033,12 +6033,13 @@ async function upAfterDeposit(){var u=ld('xc-upg');if(!u||Date.now()-u.t>7200000
   function fmt(s){s=Math.max(0,Math.ceil(s));if(s>=3600){var h=Math.floor(s/3600),m=Math.ceil((s%3600)/60);if(m===60){h++;m=0}return h+' h'+(m?' '+m+' min':'')}
     return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
   var tm=null;
+  window.xLockReset=function(){xLockClose();try{if(tappedKey&&/^[0-9a-f]{32}$/.test(String(tappedKey))&&typeof fpForBracelet==='function')fpForBracelet(tappedKey);else fpOpen()}catch(e){try{fpOpen()}catch(e2){}}};
   window.xLockClose=function(){var d=document.getElementById('xlock');if(d)d.remove();clearInterval(tm);tm=null};
   function lockShow(until){
     xLockClose();var d=document.createElement('div');d.id='xlock';d.setAttribute('role','alertdialog');d.setAttribute('aria-live','polite');
     d.innerHTML='<div class="xlk-c"><div class="xlk-i" aria-hidden="true">\uD83D\uDD12</div><h2>Too many wrong PINs</h2>'+
-      '<p>For your safety, logging in is paused on this bracelet.</p><div class="xlk-t" id="xlkt"></div><p class="xlk-s">Try again when the timer ends.</p>'+
-      '<button type="button" onclick="xLockClose()">OK</button></div>';
+      '<p>For your safety, logging in is paused on this bracelet.</p><div class="xlk-t" id="xlkt"></div><p class="xlk-s">Try again when the timer ends, or reset your PIN by email.</p>'+
+      '<button type="button" class="xlk-r" onclick="xLockReset()">Reset PIN by email</button><button type="button" onclick="xLockClose()">OK</button></div>';
     document.body.appendChild(d);
     function tick(){var l=(until-Date.now())/1000,e=document.getElementById('xlkt');if(!e){clearInterval(tm);return}
       if(l<=0){xLockClose();toast('You can try your PIN again now.',true);return}e.textContent=fmt(l)}
